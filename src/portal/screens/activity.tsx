@@ -4,7 +4,7 @@ import {auditQuery} from '../queries';
 import {ErrorNote, when} from '../shared';
 import {Button} from '../ui';
 
-/** `/portal/activity` (site:audit:read): the audit log, newest first. */
+/** `/dashboard/activity` (site:audit:read): the audit log, newest first. */
 export function Activity() {
   const events = useInfiniteQuery(auditQuery);
   const rows = events.data?.pages.flatMap(page => page.events) ?? [];

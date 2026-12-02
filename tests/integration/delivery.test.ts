@@ -51,7 +51,7 @@ describe.skipIf(!DATABASE_URL)('delivery orders (integration, real Postgres)', (
     expect([a.status, b.status].sort()).toEqual([200, 201]);
     expect((a.json.order as {reference: string}).reference).toBe((b.json.order as {reference: string}).reference);
     expect(a.json.trackingToken).toBe(b.json.trackingToken);
-    expect(await db.order.count()).toBe(1);
+    expect(await db.deliveryOrder.count()).toBe(1);
     const order = a.json.order as {totalCents: number; deliveryFeeCents: number};
     expect([order.totalCents, order.deliveryFeeCents]).toEqual([4450, 250]);
     // The customer's view carries no name, phone or street.

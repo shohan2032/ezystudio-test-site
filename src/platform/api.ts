@@ -17,7 +17,7 @@ export const SELF_FETCH_HEADER = 'x-site-self-fetch';
 
 export const PLATFORM_HEADERS: Record<string, string> = {
   accept: 'application/json',
-  'user-agent': 'Mozilla/5.0 (compatible; the platformSite/1.0)',
+  'user-agent': 'Mozilla/5.0 (compatible; Site/1.0)',
   [SELF_FETCH_HEADER]: '1',
 };
 
@@ -29,8 +29,9 @@ export function isPreview(): boolean {
 /**
  * Where to call the platform: `SITE_URL`, the site's managed platform
  * origin, which the platform always sets (deployed, in the Preview, and in
- * `.env` on your machine). Deployed server code may reach ONLY this host and
- * the Site Database: every other host is `403 Egress blocked`. Without it (a
+ * `.env` on your machine). The only host that receives the visitor's address
+ * and the platform's signed header; other public hosts get neither, and the
+ * platform's internal network is `403 Egress blocked`. Without it (a
  * bare local checkout) the request's own origin is used, where nothing
  * answers `/api`, so sections render their fallback.
  */

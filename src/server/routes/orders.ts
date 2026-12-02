@@ -23,7 +23,7 @@ import {isUniqueViolation} from '../db-errors';
 import {PERMISSIONS} from '../permissions';
 
 /**
- * Delivery orders (tables `orders`, `order_lines`), paid in cash on delivery.
+ * Delivery orders (tables `delivery_orders`, `delivery_order_lines`), paid in cash on delivery.
  * Menu and areas: `routes/delivery.ts`. Rules: `src/lib/delivery.ts`.
  *
  * Public:
@@ -35,7 +35,7 @@ import {PERMISSIONS} from '../permissions';
  *   GET  /site-api/orders/mine?before=
  *   POST /site-api/orders/mine/:id/cancel
  *
- * Holders of `site:order:manage` (`/portal/orders`):
+ * Holders of `site:order:manage` (`/dashboard/orders`):
  *   GET   /site-api/orders/manage?view=active|past&before=
  *   PATCH /site-api/orders/manage/:id {status}
  *
@@ -198,7 +198,7 @@ export const orderRoutes = new Hono()
 
     // One round trip: a repeat of this attempt, the sender's recent orders, the dishes, the area.
     const [repeat, busy, dishes, area] = await Promise.all([
-      db.order.findUnique({where: {requestKey}, select: ownSelect}),
+      db.deliveryOrder.findUnique({where: {requestKey}, select: ownSelect}),
       tooManyRecent(db, 'order', ipHash, HOURLY_LIMIT),
       db.menuItem.findMany({
         where: {id: {in: input.items.map(line => line.id)}},
@@ -276,12 +276,12 @@ export const orderRoutes = new Hono()
     // The order and its lines are one statement. A reference collision is ~1 in 10^8: try once more.
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const row = await db.order.create({data: {...data, reference: newReference()}, select: ownSelect});
+        const row = await db.deliveryOrder.create({data: {...data, reference: newReference()}, select: ownSelect});
         return placed(row, 201);
       } catch (err) {
         if (!isUniqueViolation(err)) throw err;
         // The same attempt landed meanwhile (a double click, a retry after a lost answer): answer with it.
-        const landed = await db.order.findUnique({where: {requestKey}, select: ownSelect});
+        const landed = await db.deliveryOrder.findUnique({where: {requestKey}, select: ownSelect});
         if (landed) return placed(landed, 200);
         if (attempt === 1) throw err;
       }
@@ -291,7 +291,7 @@ export const orderRoutes = new Hono()
 
   .get('/track', tokenQuery, withDb, async c => {
     const trackingHash = await sha256Hex(c.req.valid('query').t);
-    const row = await c.var.db.order.findUnique({where: {trackingHash}, select: ownSelect});
+    const row = await c.var.db.deliveryOrder.findUnique({where: {trackingHash}, select: ownSelect});
     c.header('Cache-Control', 'private, no-store');
     if (!row) return c.json(problem('not_found', 'We can’t find that order. Check the link, or call us.'), 404);
     return c.json({order: toOwn(row)});
@@ -300,7 +300,7 @@ export const orderRoutes = new Hono()
   .post('/track/cancel', tokenBody, withDb, async c => {
     const trackingHash = await sha256Hex(c.req.valid('json').t);
     // Only while still waiting for the kitchen: one conditional update.
-    const {count} = await c.var.db.order.updateMany({where: {trackingHash, status: 'placed'}, data: {status: 'cancelled'}});
+    const {count} = await c.var.db.deliveryOrder.updateMany({where: {trackingHash, status: 'placed'}, data: {status: 'cancelled'}});
     if (!count) return c.json(problem('too_late', TOO_LATE), 409);
     return c.json({ok: true});
   })
@@ -308,7 +308,7 @@ export const orderRoutes = new Hono()
   // ---- the signed-in customer's own orders -----------------------------------
   .get('/mine', pageQuery, withViewer, requireAuth, withDb, async c => {
     const cursor = cursorOf(c.req.valid('query').before);
-    const rows = await c.var.db.order.findMany({
+    const rows = await c.var.db.deliveryOrder.findMany({
       select: ownSelect,
       where: {userId: c.var.viewer.id!, ...(cursor ? {id: {lt: cursor}} : {})},
       orderBy: {id: 'desc'},
@@ -324,7 +324,7 @@ export const orderRoutes = new Hono()
     const id = idOf(c.req.param('id'));
     if (!id) return c.json(problem('not_found', 'No such order.'), 404);
     // Only theirs, only while still waiting for the kitchen.
-    const {count} = await c.var.db.order.updateMany({
+    const {count} = await c.var.db.deliveryOrder.updateMany({
       where: {id, userId: c.var.viewer.id!, status: 'placed'},
       data: {status: 'cancelled'},
     });
@@ -338,7 +338,7 @@ export const orderRoutes = new Hono()
     c.header('Cache-Control', 'private, no-store');
     if (view === 'active') {
       // Oldest first: the kitchen works through them in order. Index: orders(status, id).
-      const rows = await c.var.db.order.findMany({
+      const rows = await c.var.db.deliveryOrder.findMany({
         select: staffSelect,
         where: {status: {in: ACTIVE_STATUSES}},
         orderBy: {id: 'asc'},
@@ -348,7 +348,7 @@ export const orderRoutes = new Hono()
       return c.json(page);
     }
     const cursor = cursorOf(before);
-    const rows = await c.var.db.order.findMany({
+    const rows = await c.var.db.deliveryOrder.findMany({
       select: staffSelect,
       where: {status: {in: PAST}, ...(cursor ? {id: {lt: cursor}} : {})},
       orderBy: {id: 'desc'},
@@ -365,8 +365,8 @@ export const orderRoutes = new Hono()
     const {status} = c.req.valid('json');
     const db = c.var.db;
     // Only from the status before it: two people pressing at once move it once.
-    const {count} = await db.order.updateMany({where: {id, status: {in: STATUS_FROM[status]}}, data: {status}});
-    const row = await db.order.findUnique({where: {id}, select: staffSelect});
+    const {count} = await db.deliveryOrder.updateMany({where: {id, status: {in: STATUS_FROM[status]}}, data: {status}});
+    const row = await db.deliveryOrder.findUnique({where: {id}, select: staffSelect});
     if (!row) return c.json(problem('not_found', 'No such order.'), 404);
     if (!count) {
       return c.json({...problem('moved_on', 'Someone else updated this order meanwhile. It’s been refreshed.'), order: toStaff(row)}, 409);

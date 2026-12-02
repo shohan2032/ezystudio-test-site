@@ -7,7 +7,7 @@ import {PERMISSIONS} from '../permissions';
 
 /**
  * Today's specials board (table `specials`): the home page and the menu page
- * read it in the browser; staff keep it current from `/portal/specials`.
+ * read it in the browser; staff keep it current from `/dashboard/specials`.
  *
  * Public:
  *   GET /site-api/specials            the dishes on the board now (same for everyone: cached 60 s)

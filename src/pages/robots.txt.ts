@@ -5,7 +5,7 @@ import {absoluteUrl} from '../lib/seo';
 /**
  * `/robots.txt`, PRERENDERED: crawlers may read every page and learn where
  * the sitemap is. The sign-in pages (`/account/*`) and the dashboard
- * (`/portal`) are kept out of search by their `noindex` tag, which a crawler
+ * (`/dashboard`) are kept out of search by their `noindex` tag, which a crawler
  * only sees when it may fetch the page: a `Disallow` there would hide the tag
  * and let the bare URL be listed from links. `/site-api/` is JSON, not pages
  * (no tag to carry), so it stays disallowed. Only block search engines

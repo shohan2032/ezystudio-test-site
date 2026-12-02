@@ -4,6 +4,558 @@ Template releases. `npm run platform -- check` says when a newer one is out;
 `npm run platform -- upgrade` applies it (see `scripts/platform.mjs`).
 Managed by the template: replaced on upgrade.
 
+## 0.10.33
+**Required upgrade.** Packages with known security problems:
+- `package.json`: `"overrides": { "ws": "^8.23.0" }` (was 8.21.0 and 8.22.0: a high-severity memory exhaustion,
+  GHSA-37g9-w4hg-h9qr, pinned by the Cloudflare build tools), and `package-lock.json`: `cross-spawn` 7.1.2 (was 7.0.6: a
+  critical command injection on Windows, GHSA-ghv9-86vm-4v8m, through a build tool). `npm audit` reports no problem again.
+- `AGENTS.md`: the required version is 0.10.33.
+
+One email, each person's own values ("Hi Maya"), filled in and escaped by the platform:
+- `src/platform/email.ts`: `template` (`{{name}}` tags in subject, html and text, the declared variables and your own
+  `ref`) on `sendEmail` and `sendEmailBatch`, `variables` on `sendEmail` and on each batch recipient, and
+  `previewEmail()` (new): one recipient's copy without sending, or the problem a send would have. A template send in the
+  Preview is checked as a live one would be.
+- `docs/agent/email.md`: "Each person's own values (templates)".
+- `tests/email.test.ts`: templates and previews.
+- Steps for an existing site: `docs/agent/upgrade.md`, "Coming from below 0.10.33".
+
+## 0.10.32
+Optional upgrade. Checking live updates in the editor:
+- `npm run platform -- realtime` (new): the Preview's own realtime right now: people connected and the limit, the channels
+  pages are listening on, the last 15 minutes (published, delivered to browsers) and the latest connections, with why any
+  was turned away and what to fix.
+- `npm run platform -- realtime send <channel> <event> [--data JSON]` (new): one test event, as your server would send it.
+- `docs/agent/realtime.md`: "Checking it works".
+
+## 0.10.31
+Optional upgrade. Live updates: things that change on screen without a reload (a live order status, chat, new-message
+badges, a live dashboard, who's online), carried by the platform on the site's own address:
+- `src/platform/realtime.ts` (new, server): `publish` (one event to up to 100 channels), `publishBatch` (100 deliveries a
+  call), `connectionToken` / `channelToken` (after your own check, a token granting exactly the channels a person may
+  join), `channelState` and `presenceMembers`. Each answers `{ok: true, test, …}` or `{ok: false, problem, …}`; `problem`
+  is one of `not_enabled`, `limit_reached`, `invalid`, `rate_limited`, `try_later`. Event data is 10 KB at most. In local development
+  nothing is sent and the answer has `test: true`.
+- `src/platform/realtime-client.ts` (new, browser): `useChannel`, `usePresence`, `useRealtimeStatus` and
+  `connectRealtime`. One connection per page to `/__platform/realtime/socket`, a token from your own
+  `POST /site-api/realtime/token`, reconnects and token refresh by themselves.
+- `package.json`: `phoenix` 1.8.17 (the browser's socket client) and `@types/phoenix` 1.6.8.
+- `docs/agent/realtime.md` (new) and its row and rule in `AGENTS.md`: channels and who may listen, the token route,
+  publishing after your write, listening and catching up, the problems to handle, Preview and local development.
+- `tests/realtime.test.ts` (new).
+- Steps for an existing site: `docs/agent/upgrade.md`, "Coming from below 0.10.31".
+
+## 0.10.30
+Optional upgrade. The app's own email (receipts, reminders, notices, newsletters), sent by the platform from the owner's domain:
+- `src/platform/email.ts` (new): `sendEmail` (transactional or marketing; `to`, `cc`, `bcc`, subject, HTML and text, reply-to,
+  tags, metadata, `scheduledAt`, and a required `idempotencyKey` built from your own record's id), `sendEmailBatch` (the same
+  email to up to 1,000 recipients a call, each addressed alone) and `emailStatus`. Each answers `{ok: true, test, …}` or
+  `{ok: false, problem, …}`; `problem` is one of `not_set_up`, `marketing_not_set_up`, `no_emails`, `marketing_not_included`,
+  `domain_not_verified`, `paused`, `daily_limit`, `trial_recipient`, `try_later`, `invalid`, `conflict`, `not_found`. `html` and
+  `text` are 500,000 characters together at most, and a call is 1 MB at most. In the editor's Preview, on a staging copy and in
+  local development nothing is emailed and the answer has `test: true`.
+- `docs/agent/email.md` (new) and its row in `AGENTS.md`: who may be emailed, transactional or marketing, consent for
+  newsletters, keys from your own ids, lists from a background job, what to do for each problem, test mode.
+- `tests/email.test.ts` (new).
+- `AGENTS.md`: the blog post and content collection recipes moved, word for word, to `docs/agent/seo.md` ("Content in the
+  repo"); the portal screen and separate app recipes to `docs/agent/ui.md`, the file upload recipe to `docs/agent/files.md`
+  and the video recipe to `docs/agent/video.md` ("In short"), so the file stays well under 32 KiB. A short line stays for each.
+- `AGENTS.md`, `docs/agent/auth.md`, `orders-and-stock.md`, `upgrade.md`: to email the owner, the app sends to an address the
+  owner saved in its settings. The `notification` email kind these named was removed from the platform earlier.
+- Steps for an existing site: `docs/agent/upgrade.md`, "Coming from below 0.10.30".
+
+## 0.10.29
+**Required upgrade.** Live meetings and webinars:
+- `src/platform/meetings.ts` (new): schedule (`createMeeting`, your own id as `externalRef`), go live (`startMeeting`, holds the
+  package's minutes), a link per person after your own check (`meetingLink`), end, cancel, `meetingUsage`, and recordings:
+  `meetingRecording` (where it stands, never a raw link) and `saveMeetingRecording` (keep it as one of this app's videos).
+- `docs/agent/meetings.md` (new) and its row in `AGENTS.md`: meeting or webinar, minutes, the flow, keeping a recording, the
+  errors to handle.
+- Steps for an existing site: `docs/agent/upgrade.md`, "Coming from below 0.10.29".
+
+## 0.10.28
+
+A website the owner turned into an app (the database toggle) moves onto this template. Not a required upgrade.
+- `AGENTS.md` "A website the owner turned into an app" (new): when `template.json` says `astro-static`, move the site first;
+  never refuse an app feature because the code is static.
+- `docs/agent/upgrade.md` "From a website" (new): the steps, keeping every page, post, image and the website's look.
+
+## 0.10.27
+
+**Required upgrade.** The owner's own files: they upload photos, documents and videos in the dashboard (Storage, or the
+editor's Files button) without any code, and the AI finds them by name.
+- `npm run platform -- files search <words> [--kind …] [--library]` and `files videos <words>` (new): the owner's files and
+  videos by name, with the editor's Site Key (never printed). In the editor the key also finds the owner's live library
+  files, read only.
+- `docs/agent/files.md` "Files the owner uploaded" (new), `docs/agent/video.md` "Videos the owner uploaded" (new): find,
+  never guess; one match → use it, several → ask which, none → ask the owner to upload it; how each kind is used.
+- `src/platform/files.ts`: `listFiles` takes `q`, `kind` and `source`; files carry `source`, `publicPath` and
+  `publicUrl` (a public file's permanent link straight from the file CDN: keep it in your table and put it in pages;
+  `publicFileUrl(file)` returns it when the file has it).
+  `src/platform/video.ts`: `listVideos` takes `q`.
+- Steps for an existing site: `docs/agent/upgrade.md` "Coming from below 0.10.27".
+
+## 0.10.26
+
+**Required upgrade.** A package with a known security problem: `effect` 3.20.0 (a high-severity ReDoS,
+GHSA-7589-6fvf-x4pw), which `prisma` pulls in through `@prisma/config` at an exact version. `package.json` now has
+`"overrides": { "effect": "3.22.5" }`, so `npm audit` reports no problem again.
+- The dashboard: clicking the user menu or the theme menu did nothing on a wide screen (the menu opened off screen, measured
+  from the top bar). `Menu` is now drawn in `<body>`; the user menu shows who is signed in and the theme, with the current
+  choice checked, then Your account, Back to the website and Sign out. `Menu` takes a `header` and items with `checked`.
+- Steps for an existing site: `docs/agent/upgrade.md` step 3 (the `effect` override; "Coming from below 0.10.26" for the menus).
+
+## 0.10.25
+Optional upgrade, rules only. What the AI is told about the Preview and git in the editor:
+- `docs/agent/preview.md` (new): the Preview runs on one fixed port per site kind; a command to see, read and restart it, and
+  where its log is; a fix-it checklist (port taken, missing packages, crashed server, stale generated file, merge markers);
+  generated files are never edited by hand; `origin` is the platform's git proxy (a push answers 403 once the editor session
+  ended); a new variable reaches the Preview only at the next Open, which stops every process in the sandbox.
+- `AGENTS.md`: "How changes go live" and the Preview rules come right after "Every task", and the file is under 32 KiB, so an
+  agent that reads only the first 32 KiB (Codex) reads all of it. Moved out, word for word: the version list and the developer
+  merge steps to `docs/agent/upgrade.md`; the full "Buttons and forms" and dashboard rules to `docs/agent/ui.md` (a short
+  version stays). Selling, files and video are said more briefly (the detail is in their topic docs).
+- `docs/agent/publishing.md`: points to `preview.md`; what `origin` is.
+- Steps for an existing site: `docs/agent/upgrade.md` step 8.
+
+## 0.10.24
+- The player: resume tries again, briefly, when the first seek lands at the start (a source that can't seek yet).
+- The player: YouTube plays on pages that send no referrer (the frame sends the site's origin), Wistia plays on the first press, and a YouTube or Vimeo error shows the site's own "can't play" screen.
+
+**Required upgrade.** Selling with the owner's own payment account, the owner picks:
+- `src/platform/payment-providers/` (new): small server-only `fetch` clients, no SDK to install, for an app that lets the owner
+  pick Ezypay, Stripe or PayPal in its admin. `ezypay.ts` (prices, connected gateways, checkout as a form, popup or payment
+  window, payment and subscription reads, cancel, the `ezy-signature` check plus the event re-read), `stripe.ts` (Product +
+  Price, Checkout Session for subscriptions and one-time, subscription read and cancel, Billing Portal, `Stripe-Signature` over
+  the raw body), `paypal.ts` (product + plan, subscription approval link, read and cancel, `verify-webhook-signature` with the
+  raw event), `keys.ts` (the secret names, the mode from the keys, a live key never in the Preview, `keyStatus` booleans only),
+  `access.ts` (active, trialing and past due to the period end, then a re-check), `money.ts`, `signature.ts` (5-minute
+  tolerance, constant time). Checkout takes a stored price row, never an amount.
+- `docs/agent/payments-providers.md` (new), `AGENTS.md`, `docs/agent/payments.md`, `docs/agent/store-apps.md`: when to use the
+  built-in payments and when the owner's own account; an app that sells supports all three and the owner picks; keys on the
+  Secrets page (sandbox under Staging, live under Production), the webhook URL, copy-paste routes, security and access rules.
+- `.env.example`: the provider secret names (empty).
+- Quick and bounded: the webhook checks and the subscription reads (`get…Subscription`) time out after 4 s (checkout
+  creation keeps 10 s); concurrent PayPal calls share ONE token request; `settleWithin()` (`access.ts`) lets a gated page
+  wait 1.5 s at most on a re-read, then decide from the stored row while the re-read finishes after the answer.
+- Webhook hardening: `webhookIpAllowed()` (`webhook-limit.ts`, new), a per-IP limit for `/site-api/payment-webhooks/*`;
+  `paypalTransmissionFresh()`, run first by `verifyPaypalWebhook`, drops a delivery more than 5 minutes old before PayPal's
+  verify call; the doc says when to pass Ezypay's `requireSignature: true`.
+- Steps for an existing site: `docs/agent/upgrade.md`, "Coming from below 0.10.24".
+- `AGENTS.md`, `docs/agent/video.md`: the video rule no longer bans comedy or entertainment as such; never movies or
+  films, TV dramas, music videos or indecent content.
+
+## 0.10.23
+
+**Required upgrade.** Video on demand:
+- `src/platform/video.ts` (new): the platform's video, server side with the Site Key: `createUpload()`, `confirm()`, `getVideo()`,
+  `getVideos(ids)` (up to 50 in one call), `listVideos()`, `videoUsage()`, `videoOrigins()`, `playback()` (a fresh link for one
+  viewer, with their id and IP; a guest sends `guest: true` and must send the IP), `allowVideo(Astro.csp, Astro.url)` (the video service on that page's CSP only, from the static
+  `/origins` call: 1.5 s at most, remembered 10 minutes, a failure 1 minute, one request at a time; a local
+  `http://localhost`/`127.0.0.1` platform is accepted only on a page served locally, then also in `media-src`/`img-src`).
+  Also as one object,
+  `video.*`. No delete: the owner deletes videos in the dashboard.
+- `src/platform/video-browser.ts` (new): `uploadVideo()` sends the bytes straight to the video service (resumable, in parts, with
+  progress, retry, resume after a reload and cancel), `attachVideo()` plays a link (HLS natively on Safari, hls.js elsewhere,
+  loaded only on play), `videoProblem()` the plain words for each state. Types for the states and error codes.
+- `src/platform/player/` (new): the platform's video player (Video.js 10): HLS, YouTube and Vimeo (Wistia in its own iframe), captions, key
+  moments (chapters), watermark with the viewer's name, resume, speed and quality, keyboard; and a signed link renewed about
+  2 minutes before it ends and when the stream refuses a part, from the same moment. `player.css` its look.
+- `src/components/video/VideoPlayer.tsx` and `src/portal/video/VideoUpload.tsx` (new, this site's own): the player for a
+  platform video or a YouTube, Vimeo or Wistia embed (`embedUrl`), with a screen for each state, and the dashboard's upload box.
+- `src/platform/video.ts`: `allowVideoEmbeds(Astro.csp, kinds)` lets a page load YouTube's or Vimeo's player API (Wistia: its
+  iframe only, `frame-src`).
+- `package.json`: `@videojs/react`, `@videojs/hlsjs-video`, `@videojs/youtube-video` and `@videojs/vimeo-video` 10.3.0
+  (the player; hls.js comes with it); `astro` and `hono` raised to versions without known
+  security problems.
+- `AGENTS.md`, `docs/agent/files.md`, `docs/agent/video.md`: files and video ALWAYS use the platform's built-in storage
+  and video; never offer the owner's own bucket, S3, R2 or a video host; video is the built-in upload or an embed
+  (YouTube, Vimeo, Wistia: `fast.wistia.net` added to the CSP's `frame-src` and the sanitizer), never a direct file
+  link; no storage or video yet → tell the owner to add it on the Storage page. Own storage only when the owner asks,
+  with a plain warning.
+- `docs/agent/video.md` (new), `AGENTS.md`, `docs/agent/files.md`: when to use platform video, who may watch (the app decides
+  first), a link per viewer per view, each state's screen, hours kept and watched, and a site without the helper.
+- `src/platform/auth/after-sign-in.ts` (new): after every sign-in (password, emailed code, two-step, sign-up code, "View as
+  admin"), someone who can open the admin lands on `/dashboard/` unless `next` is already a `/dashboard/…` or `/portal/…` link;
+  everyone else as before. `src/lib/account.ts` `nextParam()`: the sign-in pages send only their own `?next=`.
+- Store listings: a read-only demo admin for the store's previews. `npm run platform -- demo-login --email … --password …`
+  writes `prisma/demo-login.sql` (data only: a `Demo (read-only)` role with the catalogue's read and view permissions, and that
+  user on it); the platform runs it only on its previews and a real install deletes it. `src/platform/DemoLogin.astro` (new,
+  on `src/pages/account/login.astro`) shows the demo's email and password with copy buttons and "Fill in", only where the
+  platform set `SITE_DEMO_LOGIN` (`config.demoLogin`, `GET /site-api/auth/demo-login`). `docs/agent/store-apps.md` (new).
+- `AGENTS.md`, `docs/agent/video.md` "What video is for": the platform's video is for teaching, coaching, courses, talks,
+  workshops, Q&A and group or business video; never build movie, film, TV-drama, music-video or entertainment
+  features on it, and refuse such a request in one plain line; a "series" is a learning or coaching show.
+- `src/platform/player/`: the solid-band skin is `dark` (was `cinema`; a saved `cinema` config still reads as `dark`).
+- Steps for an existing site: `docs/agent/upgrade.md`, "Coming from below 0.10.23".
+
+## 0.10.22
+
+**Required upgrade.** File uploads go straight to storage:
+- `src/platform/files.ts`: `createUpload()` asks for a direct upload. The upload URL is the storage itself, signed for exactly the
+  file's size and type (the storage refuses anything else), so uploads work on every domain, including a custom one where the
+  older path on the site's own address could be refused. New `allowFileUploads(Astro.csp, Astro.url)` adds the storage to the
+  uploading page's CSP only. One file can now be up to 5 GB (was 100 MB).
+- `src/platform/files-browser.ts`: `putFile()` sends to the storage and explains a refusal (`E_UPLOAD_REFUSED`).
+- `docs/agent/files.md`, `AGENTS.md`: every upload feature sets and enforces its own types and size limit; the platform's 5 GB is
+  only a ceiling. `completeUpload()` checks the stored size and type.
+
+## 0.10.21
+
+**Required upgrade.** A list in raw SQL works on the live database:
+- `src/platform/db-socket.ts`: a JS array bound as one raw-SQL parameter (`unnest(${ids}::text[])`, `= ANY(${ids})`) is sent as a
+  Postgres array literal. Before, Prisma's conversion sent it as `a,b` and the live database refused it (`22P02 malformed array literal`),
+  while local Postgres accepted it, so it passed every local test and failed only once deployed. `tests/db-socket.test.ts` covers it.
+- `docs/agent/database.md`: don't read a page of ids and then the rows for them; read them in one statement.
+
+## 0.10.20
+
+**Required upgrade.** Clearer steps on a developer's own computer:
+- `scripts/platform.mjs`: `check` on a `template.json` left on another version than the rest says to finish the merge, or to put
+  back only `template.json` from the release the other files are on (`git checkout v<that version> -- template.json`).
+- `AGENTS.md`, `README.md`, `docs/agent/upgrade.md`: the merge command names no version
+  (`git merge "$(git describe --tags --abbrev=0 upstream/main)"` takes the newest release); one command per line, so they also run in
+  Windows PowerShell; a `package-lock.json` conflict: `git checkout --theirs package-lock.json`, then `npm install`; the template's own
+  files keep no changes of yours (describe your project in `README.md`).
+- `AGENTS.md`: a placeholder still in double braces is not filled in (a copy outside the editor): never open it as a URL or path;
+  read `docs/agent/` in the project instead. `npm run platform -- docs` names its `--site`.
+- `docs/agent/roles-and-permissions.md`, `AGENTS.md`, `src/server/permissions.ts`: a new permission also gets its line in
+  `tests/permissions.test.ts`, which lists every codename and ability on purpose.
+- `docs/agent/database.md`: `npm run db:seed` loads the sample data on your own computer (run it twice: both must pass).
+- `README.md`: what `npm run setup` does and doesn't, and why a repeat sign-up prints no new code.
+- `tests/integration/account-security.test.ts`: the two-step sign-in test no longer fails when it runs across a 30-second code window.
+
+Steps for an existing site: `docs/agent/upgrade.md` step 8.
+
+## 0.10.19
+
+Required upgrade. The template's own files are checked:
+- `scripts/managed-files.json`: this release's list of the template's own files (`src/platform/`, `docs/agent/`, `AGENTS.md`,
+  `CLAUDE.md`, `GEMINI.md`, `template.json`, `CHANGELOG.md`, `scripts/platform.mjs`) with their sha256. Never edit it.
+- `npm run platform -- check` compares them byte for byte and says how to put one back (`git checkout v<version> -- <file>`); on a
+  clone of the template's repository it reads the `upstream` remote's release tags; a store listing (with `store-check.mjs`) is also
+  checked for its sample data, `prisma/seed.sql`, which a web app listing must have. Exit 1 when something is to fix.
+- `.gitattributes`: every text file is LF, also on a Windows checkout.
+- `AGENTS.md`, `README.md` and `docs/agent/upgrade.md`: the template's own files listed, releases by `git merge` only (no download).
+
+## 0.10.18
+
+Required upgrade. Ready for building on your own computer:
+- **Local development mode** (`src/platform/local-dev.ts`): with no `SITE_KEY`, in `npm run dev` only, sign-up and sign-in codes and
+  account links are printed in the terminal instead of emailed, and `npm run platform -- dev-admin <email>` gives a local user the
+  `admin` role in a local database. Off with any Site Key, in the Preview, with `NODE_ENV=production` and in every build. Never an owner.
+- `npm run platform -- check` / `upgrade` on a downloaded copy say how to upgrade it (`--from` an unzipped newer template); files a
+  download adds beside the template are never copied in.
+- `prisma/seed.sql` follows the seed rules: `BEGIN;` … `COMMIT;`, stops on a job board in use, safe twice (`database.md`).
+- `npm run setup` (Node and packages, `.env` with a new `JWT_SECRET`, a database check, the migrations), `docker-compose.yml` for a
+  local Postgres, `.nvmrc`, `.editorconfig`, and the scripts `check`, `db:migrate`, `db:seed`, `dev-admin`.
+- README rewritten as a full guide for your own computer (quick start, settings, admin account, updates by `git merge` of a release
+  tag, troubleshooting, FAQ); every variable in `.env.example` explained.
+- `AGENTS.md`: on a developer's own computer, read `DEVELOPERS.md` when there is one, and take releases from an `upstream` remote by merge.
+- Old entries below no longer name the old prefixed variables and paths.
+Steps for an existing site: `docs/agent/upgrade.md` step 6.
+
+## 0.10.17
+
+Security release, required. No code change: dependencies with published advisories are updated: `undici` (4 high: 7.30.1 and 8.12.4), `fast-uri`, `seroval`, the Cloudflare dev tooling (`wrangler`, `miniflare`, `@cloudflare/vite-plugin`) and `vitest` 4.1.12. `npm audit` reports 0. Steps for an existing site: `docs/agent/upgrade.md` step 3.
+
+## 0.10.16
+
+- **Required upgrade.** The platform now puts the template in the editor for every site, so upgrading downloads nothing. `upgrade.md` tells the AI never to ask the owner to find a file.
+
+## 0.10.15
+
+Security release, required. New migrations: `pending_sign_ups`, `sign_up_by_address`, `no_email_change_undo`. Steps for an existing site: `docs/agent/upgrade.md`.
+
+- **No account exists until the inbox is proven.** Sign-up keeps a pending row for that browser and emails a 6-digit code and a
+  link; either one, in that browser, creates the account. A stranger signing up with someone's address can't get in.
+  `requireEmailVerification` no longer does anything: confirming is always on.
+- **Limits a stranger can spend are gone where they can be.** An address gets one email with a way in per 15 minutes, whoever
+  asks, and it stays good for longer than that, so a stranger asking still leaves a working code or link in the inbox. Wrong
+  guesses no longer spend a code. **What remains:** typing a 6-digit code has a total per address (10 in 15 minutes, 50 a day),
+  because it can be guessed, and a stranger can use that up. So can 20 wrong passwords. The person then uses a link, which has
+  no such limit: the sign-up email's, in the same browser, or a reset link, which clears those failures. Every sign-in code email
+  carries a reset link, so a stranger's requests can't leave the inbox without one. A browser that has
+  signed in to the address has its own budget.
+- **Accounts never confirmed:** the first proof of the inbox (a code or an old link) drops the password, sessions, two-step
+  sign-in and open links, unless that same browser knows the password and has the code.
+- **Every security event ends every way back in** (`end-access.ts`): password reset and change, new email, sign out
+  everywhere, suspension. A waiting email change, an old reset link, or a sign-in running at that moment can't outlive them.
+- **Email changes:** need the password and the new inbox, and stand once confirmed. One waiting link per account; the old address
+  hears at once and can cancel while it waits (`/account/cancel-email/`), then gets a plain notice.
+- **Rate limits** are counted by the database, so logging in to your own account can't hide failed guesses. A whole IPv6 /56
+  counts as one address. Fewer locks and at most 4 tries each.
+- **Notices:** two-step on or off, new recovery codes. Password sign-ins and failed ones are in the audit log.
+- **A site changing hands:** a former owner's admin ends within 10 minutes (the platform is asked at each refresh). Admins they
+  made stay until the new owner clicks in or the next Deploy.
+- `AGENTS.md`, `review.md`: a full security check, run when the owner asks or first goes live. `auth.md`: how to build an admin changing a user's email; `endAccess` and `sendSiteEmail` are exported for it.
+- Recovery codes are unbiased and stored keyed (older ones keep working). Common passwords are refused behind numbers, swapped
+  letters or repeats. A session can't survive a password change in a refresh race.
+
+## 0.10.14
+
+- **Required upgrade.** The required version is now this one, so a site below it upgrades first, without asking. `upgrade.md` has a step for
+  the list page files an upgrade leaves alone (`Base.astro`, `global.css`, `/jobs/`).
+
+## 0.10.13
+
+- **List pages: a static shell, with rows as JSON.** New `src/lib/list-page.ts`: skeleton, filters in the URL, load more,
+  empty, no match and error. A filter, a search or "load more" fetches only the data. `/jobs/` is built this way.
+- `AGENTS.md`, `performance.md`, `seo.md`: which kind of page to build, including when a short list stays server-rendered.
+- **The AI can see what the live database has applied.** A file in the editor, written by the platform on each editor
+  Open and after each publish: names and statuses, no rows and no credentials. `database.md` says how to fix a failed migration with it.
+- `data-ability` on a prerendered page shows an element to people with that ability, once the browser knows who they are.
+
+## 0.10.12
+
+- **A progress bar at the top of every page while the next one loads,** in the site's own `--accent` colour, on public pages and in the dashboard. It stays hidden on a page that loads fast. New `src/lib/page-progress.ts`.
+- `docs/agent/payments.md`: the checkout endpoint lists `idempotencyKey`.
+- `AGENTS.md`: on a site below the required version, the AI upgrades as its first step without asking, then does the owner's task. Nothing reaches visitors until they publish.
+
+## 0.10.11
+
+**Required security upgrade. Follow `docs/agent/upgrade.md`:** a plain upgrade leaves `package.json` and `prisma/schema.prisma`, and
+this release needs both changed.
+
+- **Nothing charged twice, nothing sold twice.** Every checkout now carries an idempotency key: a double click, a retry
+  or a reload gets the same checkout, and an attempt already paid goes to the thanks page. New managed
+  `src/platform/idempotency.ts` (`idempotent()`), a new `idempotency_keys` table, `src/lib/idempotency.ts` in the browser, and
+  `docs/agent/orders-and-stock.md`: keys, conditional stock updates, unique and exclusion constraints, locks and holds.
+- **The database now uses one WebSocket per request, not one HTTPS call per query.** New managed
+  `src/platform/db-socket.ts`, used by `getDb()` on Prisma Postgres. A query is ~3 ms (was ~130 ms),
+  ~20 ms to open once; 10 awaited reads went from ~1,300 ms to ~40 ms and writes improved the same way. No
+  site code changes: every Prisma call works as before, with Prisma's HTTPS driver as the fallback.
+  Plain reads overlap on the socket; writes run alone in order, and are never sent twice. Transactions keep
+  their own socket. New direct dependencies, exact versions: `@prisma/ppg`,
+  `@prisma/driver-adapter-utils`, `pg-types`, `postgres-array` (already installed through Prisma).
+  How it behaves: `database.md`.
+- **Caching: reads that repeat, in balance.** Every Prisma Postgres query is billed and a cache read isn't, so `cache.md` now opens with
+  what each read costs and "Should this be cached?": fix the query first, then cache what many requests read and rarely changes. It walks through deciding for each read by tracing the code, with a table of how caches go wrong, worked
+  examples, and the rules that stop old data showing. `AGENTS.md`, `performance.md`, `review.md`.
+- **The owner comes only from "View as admin".** A ticket from the dashboard is now the ONE way to hold
+  `owner`: on live, staging, the Preview and a local copy with a Site Key. Removed: owner by sign-up, confirmation,
+  password reset or emailed code, the first-account rule, `ownerEmails`, `firstUserBecomesOwner`, `SITE_OWNER_EMAILS`
+  and `/site-api/health`'s `ownerSetup`. Fixes a takeover: someone who registered the owner's address first kept
+  their password when the owner clicked. The owner account is tied to an opaque id, so the site never learns
+  the owner's email. It has no password or two-step here, and nobody can suspend or demote it from inside the
+  site. When the site changes hands, all admin rights go. **After publishing:** whoever held `owner` becomes
+  a normal user and admins stay, so open the admin once with View as admin. A new migration is included.
+- **`catch P2002` works on deployed sites.** Prisma's Prisma Postgres adapter throws driver errors as plain
+  objects, so a duplicate never became `P2002` and the visitor got a 500 (for example, two sign-ups for one
+  address at the same moment). `db-socket.ts` wraps them as Prisma expects, with the socket on or off.
+- **Password sign-up and sign-in work on deployed sites.** Passwords were hashed with PBKDF2 at 600,000
+  iterations, and the Workers runtime refuses above 100,000: every hash failed with a 500 (Node allows it, so
+  tests passed). Now scrypt, N=2^14, r=8, p=5 (OWASP), through `node:crypto`, ~160 ms per hash. Older hashes
+  the runtime can verify are re-hashed at the next login. Others count as a wrong password: the person
+  signs in by email or resets it. `password.ts`, `auth.md`.
+- **Don't use `String[]`.** Prisma's Prisma Postgres driver mishandles scalar lists, over HTTPS too (`database.md`).
+
+## 0.10.10
+
+- **Passwords and email addresses (owner's rule).** A password never leaves the server in any form
+  (plain, hashed, encrypted, masked), not even to its own user; resets are by link. Another person's
+  email reaches only its owner or a permission-checked admin screen; everywhere else a name or a
+  masked `m•••@domain`. In `AGENTS.md` (Never), `security.md` and `review.md`. The managed admin API
+  now does it: other admins see `m•••@domain`, and only the site owner can look people up by email.
+
+- **Every task ends with a review.** New `docs/agent/review.md`, run like a skill after every task that
+  touched server code or data: authorization first (route by route, owner in the query, 404 for
+  another user's id, a test that proves it), injection and input, secrets and abuse, then performance
+  (round trips per request, no N+1, parallel reads, cache), ending with a short report. `AGENTS.md`
+  makes it rule 6 of every task.
+- **One query per read.** `relationJoins` is on in `prisma/schema.prisma` (a nested `select` is one
+  SQL join); `database.md` says how an older site turns it on, and to use ONE tagged `$queryRaw` for
+  aggregates. Raw SQL only as prepared statements (tagged `$queryRaw` / `Prisma.sql` / `Prisma.join`).
+  `performance.md`: at most ~5 sequential round trips per request, no `await` in a loop,
+  `Promise.all` for independent reads.
+
+- **Site Cache TTL is required and can be up to 7 days** (1 minute to 7 days). `cache.md` "How long to
+  keep it" tells the AI how to choose: long (1–7 days) when a route clears the key on change, short
+  (1–60 minutes) when nothing does. An expired value is served for at most 1 minute while one request
+  refreshes it. A full cache drops the entries closest to expiring instead of refusing new ones.
+
+- **Site Cache.** A request told to load a missing key that stores nothing (no result, a value the
+  cache can't keep, a failed load) now lets the waiting requests go at once instead of after ~300 ms.
+  Keys accept long slugs, SKUs, UUIDs and cuid-style ids (only token-shaped parts are refused). The
+  fallback in `docs/agent/cache.md` for sites without `src/platform/cache.ts` saves through
+  `waitUntil` (it never saved before) and clears a large prefix completely.
+
+## 0.10.9
+
+- **Site Cache.** `src/platform/cache.ts`: `cache.getOrSet(key, ttl, load)`, `get`, `set`, `del`,
+  `delPrefix` and `userKey` over the platform's per-site cache (a few ms a read, against ~100–150 ms
+  a query). Preview and local use an in-memory stand-in; an outage or a full cache is a miss, never an
+  error. `docs/agent/cache.md` says what to cache, the keys and TTLs, what never to cache, and how to
+  clear in the route that saves; `AGENTS.md` and `performance.md` point to it. The owner and the
+  platform's staff can open cached values, so sign-in secrets (password, token, session, JWT…) are
+  refused by the cache.
+- **Site Cache hardened.** `getOrSet` serves a just-expired value while one request reloads it,
+  waits for a key another request is loading, saves after the answer and never breaks a page (bad
+  keys, BigInt, outages; a breaker skips the cache after 3 failures). `del` / `delPrefix` report
+  whether they worked and retry. Keys are ids and slugs only (no `@`). The Preview refuses what
+  production refuses (`src/platform/cache-guard.ts`). Deleting an account clears that user's keys.
+  `cache.md`: shared keys hold only what every visitor sees; dates come back as strings.
+
+## 0.10.8
+
+- **Every task starts from the current rules.** `AGENTS.md` tells the AI to re-read the platform's
+  current rules and the topic doc before each task, build what the owner asked by them, and bring code
+  the task touches up to a newer rule when it matters (security, data, a broken or slow page).
+- **Topic docs: the current copy first.** `AGENTS.md` points the AI to the platform's current topic
+  docs (the editor's docs folder, else the site's live docs address) before this repo's
+  `docs/agent/`, which is only as new as the site's last upgrade.
+
+## 0.10.7
+
+- **Currencies from the owner's payment providers.** `npm run platform -- prices currencies` lists
+  the currencies a new price may use (and which only take one-time payments). A price in another
+  currency is refused (422 `E_SITE_PAYMENTS_CURRENCY_NOT_TAKEN`); `docs/agent/payments.md` says to
+  check first, and to ask the owner when no provider is connected yet.
+
+## 0.10.6
+
+- **Free trials need the buyer's email.** A price with a free trial starts on the payment
+  provider's own page, and the checkout must name the buyer: send `email` (a signed-in buyer's
+  is sent for you). Without it the checkout answers 422 `E_SITE_PAYMENTS_EMAIL_REQUIRED`.
+  `CheckoutRequest` takes `email`; `docs/agent/payments.md` says so.
+
+## 0.10.5
+
+- **Real plans while you build.** `npm run platform -- plans` shows the owner's client plans
+  (their own website only), and `--write` saves them to `src/content/plans.json`, so a pricing
+  section's fallback holds the real plans in the Preview too. `docs/agent/plans-catalogue.md`
+  says to run it first and never invent plans.
+
+## 0.10.4
+
+- **Price minimums.** A paid price must be at least the currency's minimum (1 USD, 10,000 IDR,
+  100 JPY…; 422 `E_PRICE_BELOW_MINIMUM`) and whole in IDR and ISK (422 `E_PRICE_NOT_WHOLE`).
+  `docs/agent/payments.md` says so.
+
+## 0.10.3
+
+- **Every payment opens without leaving your site.** The checkout's `embedded` answer now has a
+  `kind`: `element` (the provider's form on the page, Stripe), `popup` (the provider's popup over
+  the page, Razorpay: closed, Pay opens the same one again) or `window` (the provider's page in a
+  small payment window, Xendit and PayPal: the page waits, checks the checkout and goes to the
+  thanks page once paid). `embedded` is always there; the old `checkoutUrl` redirect is gone.
+  `Base.astro` calls `notifyPaymentOpener()` so a return page loaded inside the payment window
+  hands back and closes.
+- **One checkout session.** `src/lib/checkout-session.ts` (`CheckoutSession`: `load()`,
+  `selectGateway()`, `continue()`, `subscribe()`; and `openCheckout(result, {onDismiss})`) drives
+  the checkout island over the site's own routes (`src/lib/checkout-transport.ts`); the same file
+  ships in the static template. Tested in `tests/checkout-session.test.ts`.
+- **A pricing section.** `<PriceList />` (`src/components/payments/PriceList.astro`) shows the
+  catalogue's prices with a Buy / Subscribe button each, or "Coming soon" while the site can't
+  take payments. `docs/agent/payments.md` › Selling, in three steps.
+- **The buyer chooses how to pay.** With more than one payment provider that takes the price,
+  `/checkout/?price=…` lists them (`listGateways()`, `GET /site-api/checkout/gateways`) and posts
+  the choice as `gateway`. A buyer who already had the free trial is asked to continue without it
+  (`noTrial`, 409 `E_SITE_PAYMENTS_TRIAL_USED`).
+
+## 0.10.2
+
+- **The payment form on your page is now the usual checkout.** The platform answers `embedded`
+  for every site whose gateway takes inline payments (Stripe, Razorpay), not only sites on an
+  agency's own domain; the Buy button already sends those to `/checkout/?id=…`. Xendit and PayPal
+  still open the provider's own page. A gateway the form has no driver for shows a clear message
+  instead of a blank form. Docs and one message: no change to your code.
+- **Plans that can't be bought yet show "Coming soon".** The live plans answer has
+  `checkoutOpen` (and `opensLaterReason`): while it is `false`, a pricing section shows paid
+  plans with a "Coming soon" state instead of a Start link; free plans keep theirs.
+  `docs/agent/plans-catalogue.md` › Not open yet. Docs only: no change to your code.
+
+## 0.10.1
+
+- **Calling other services.** Deployed server code may now call public APIs (a payment provider,
+  mail, SMS, AI, a webhook out) with keys the owner adds as site secrets
+  (`config.ownerSecret('NAME')`); the platform's internal network stays unreachable. Rules and a
+  checklist: `docs/agent/security.md` › Calling other services; inbound webhooks verify the
+  sender's signature (A08). Docs and comments only: no code change.
+
+## 0.10.0
+
+- **Payments, built in.** Sell anything with `<BuyButton price="<key>" />`
+  (`src/components/payments/`): one-time purchases and subscriptions, a hosted checkout or, for
+  sites on an agency's own domain, an embedded payment form (`EmbeddedCheckout`, its gateway's
+  hosts added to that one page's CSP). Prices live in the site's catalogue and are referenced by
+  key, never by amount; `npm run platform -- prices` lists them and `prices add` creates sandbox
+  ones from the editor. Everything outside the live site is sandbox; the live site switches to
+  real payments by itself when the owner connects a live gateway (`TestModeBadge` until then).
+  Guide: `docs/agent/payments.md`.
+- **Orders and memberships in the Site Database.** A new migration adds `orders`, `memberships`
+  and `payment_events` (`// payments (MANAGED)` in `prisma/schema.prisma`). The platform's signed
+  payment events arrive at `/site-api/_platform/payments` (`src/platform/payments.ts`, same
+  signature as job deliveries, each event handled once) and call your hooks in
+  `src/server/payments-hooks.ts`, which record them by default. `/thanks/` confirms a payment
+  itself, so it works in the Preview too.
+- **Members-only content**: `requireMembership([...keys])` for routes and `pageMembership()` for
+  on-demand pages (`src/server/memberships.ts`); `GET /site-api/memberships` and
+  `POST /site-api/memberships/:id/cancel` for a member's own screen.
+- **Site API:** `POST /site-api/checkout` (also a plain form post without JavaScript, guarded by
+  the new `formCsrf`) and `GET /site-api/checkout/:id`. Run `npm install` (adds
+  `@stripe/stripe-js`) and apply the migration.
+- `config.ownerSecret(NAME)` reads a secret the owner added, for a direct customer's own payment
+  provider (`payments.md` "Your own provider instead").
+
+## 0.9.0
+
+- **A finished admin dashboard, on its own UI kit.** `src/portal/ui/` is the kit every screen is
+  built from: `PageHeader`, `Card`, `SettingRow`, `Stat`, `DataTable` + `LoadMore`, `Badge`,
+  `StatusBadge`, `Person`, `Avatar`, `Button`, `IconButton`, `Menu`, `Modal`, `Drawer`,
+  `useConfirm()`, `useToast()`, `Tabs`, `SegmentedControl`, form controls (`Field`, `useForm`,
+  `Select`, `Checkbox`, `Switch`, `RadioCards`, `SearchInput`, `PasswordInput`), `Notice`,
+  `EmptyState`, skeletons, `Sparkline`, `BarChart`, `ProgressBar` and 47 inline icons. The
+  shell has the site's logo, icons in the nav, a theme menu (light, dark, device) and a user
+  menu; the overview has a setup checklist; users, roles, activity, jobs and account are
+  rebuilt on the kit. `/dashboard/components` shows every piece in the Preview (dev only).
+  Rules: `docs/agent/ui.md`. `src/portal/ui.tsx` is now the folder `src/portal/ui/` (same
+  imports, `from '../ui'`); `Avatar`, `ErrorNote` and `Stat` moved there from `shared.tsx`.
+- **The dashboard is at `/dashboard`.** `/portal/*` redirects there with its query string, so
+  the dashboard's one-click owner sign-in, old links and bookmarks keep working. The folder stays
+  `src/portal/`.
+- **One set of design tokens** in `src/styles/global.css` for the website and the dashboard,
+  light and dark, with `data-theme` to force one: rebrand with `--accent`. The dashboard's
+  styles moved to `src/styles/app.css`, loaded only by `App.astro`.
+- **A new home page**: split hero with a product picture, features, how it works, the blog,
+  live open roles, FAQ and a closing call to action; a cleaner header and footer.
+- **Production guides**: `security.md` maps the OWASP Top 10 (2025) and the API Security Top 10
+  onto this app; `roles-and-permissions.md` covers deny by default, row-level and team
+  scoping, field rules and escalation; `database.md` covers column types, constraints,
+  indexes, safe migrations and deletion; `performance.md` covers Worker budgets, caching,
+  bundle size and Core Web Vitals.
+- **Admin API:** `GET /site-api/admin/roles` gives each role `members` (`{count, more}`: up to
+  100, one bounded query for all roles); `GET /site-api/admin/audit` names the person acted on
+  (`targetName`). The Users screen can turn off a user's two-step sign-in (lost phone).
+
+## 0.8.2
+
+- **The site builds again.** Four password fields in the portal's account screen
+  (`src/portal/screens/account.tsx`) had escaped quotes (`field(\'password\')`) that stopped
+  `npm run build`. They are plain quotes again.
+- **Integration tests, step by step.** The README now says how to start a throwaway Postgres,
+  migrate it and point `TEST_DATABASE_URL` at it.
+
+## 0.8.1
+
+- **A previous owner loses `owner` at once.** When a deploy changes the owner list (the site
+  changed hands), the account holding the owner seat with an address no longer on the list loses
+  `owner` on the first signed-in request after it, without waiting for the new owner to sign in
+  (`src/platform/auth/owner-seat.ts`). Its account and other roles stay; the seat is free for the
+  next owner address. Owners you added by hand in Users are not touched: review them.
+
+## 0.8.0
+
+- **File storage.** Photos, documents, audio and video people upload, kept by the platform
+  (`docs/agent/files.md`). Server helpers in `src/platform/files.ts` (`createUpload`,
+  `completeUpload`, `fileUrl`, `deleteFile`, `listFiles`, `storageUsage`, `publicFileUrl`), the
+  browser's `putFile` in `src/platform/files-browser.ts`. Uploads go to a one-time path on the
+  site's own address, so the CSP is unchanged for them; the owner adds a storage pack and turns it on in the
+  dashboard. In the editor Preview and on your machine the middleware hands `/__platform/files/*`
+  to the platform.
+- **Audio and video from https.** The CSP now has `media-src 'self' https: blob:` (stored files
+  play from their signed links), like `img-src`.
+
 ## 0.7.0
 
 - **Client navigation on public pages.** `<ClientRouter />` (Astro) in `Base.astro`: a click
@@ -31,8 +583,8 @@ Managed by the template: replaced on upgrade.
   shield) signs the owner in with a fetch, since the Preview can't keep a page-load session.
 - **Neutral platform names.** Nothing in the site's code, variables, headers or paths names the
   company that hosts it. Rename these in your own `.env` and code:
-  `SITE_KEY` (was `EZYSTUDIO_SITE_KEY`), `SITE_URL`, `SITE_PREVIEW`, `SITE_OWNER_EMAILS`,
-  `SITE_JOBS_SECRET` (each was `EZYSTUDIO_…`), `SITE_DIR` for `npm run platform`.
+  `SITE_KEY`, `SITE_URL`, `SITE_PREVIEW`, `SITE_OWNER_EMAILS`, `SITE_JOBS_SECRET` (each was the
+  old prefixed name), `SITE_DIR` for `npm run platform`.
   Background jobs arrive at `POST /site-api/_platform/jobs`, signed in `x-site-signature`.
   Site Keys start `stk_`. Installed apps keep their records in `.platform/apps/`.
 
@@ -43,9 +595,9 @@ Managed by the template: replaced on upgrade.
   platform's own, which the platform edge removes before a request reaches a site, so a deployed
   site saw every signed-in visitor as signed out.
 - **Background jobs reach the live site.** Deliveries come to `POST /site-api/_platform/jobs`,
-  signed in `x-site-signature` (was `/_ezy/jobs` and `x-platform-*`, which the edge also removed).
+  signed in `x-site-signature` (was the old prefixed path and `x-platform-*`, which the edge also removed).
 - Platform variables are the platform-only names: `SITE_URL`, `SITE_PREVIEW`,
-  `SITE_OWNER_EMAILS` (were `EZY_*`). Rename them in your own `.env`.
+  `SITE_OWNER_EMAILS` (were the old prefixed names). Rename them in your own `.env`.
 - **One-click owner sign-in.** "Open admin" in the dashboard signs an owner address
   straight into `/portal` as owner, with no sign-up and no email (`GET /site-api/auth/owner`,
   `src/platform/auth/owner.ts`). The owner role now follows the owner list: when the account

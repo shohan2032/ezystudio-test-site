@@ -18,7 +18,7 @@ import {PERMISSIONS} from '../permissions';
  *   GET  /site-api/bookings/mine?before=
  *   POST /site-api/bookings/mine/:id/cancel
  *
- * Holders of `site:booking:manage` (`/portal/bookings`):
+ * Holders of `site:booking:manage` (`/dashboard/bookings`):
  *   GET   /site-api/bookings/manage?view=waiting&before=    requests waiting for an answer
  *   GET   /site-api/bookings/manage?view=day&date=2026-11-04 one day's diary, by time
  *   PATCH /site-api/bookings/manage/:id {status}

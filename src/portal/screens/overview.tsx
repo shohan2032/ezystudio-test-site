@@ -4,7 +4,7 @@ import {Link} from '@tanstack/react-router';
 import {activeOrdersQuery, firstAuditQuery, firstJobsQuery, firstNewEnquiriesQuery, firstUsersQuery, firstWaitingBookingsQuery, healthQuery} from '../queries';
 import {ErrorNote, pageCount, Stat, useMe, when} from '../shared';
 
-/** `/portal`: stat tiles, then the most useful recent activity. */
+/** `/dashboard`: stat tiles, then the most useful recent activity. */
 export function Overview() {
   const me = useMe();
   const viewer = me.data?.viewer;
@@ -32,12 +32,6 @@ export function Overview() {
       </div>
 
       {me.error && <ErrorNote error={me.error} />}
-      {health.data && !health.data.ownerSetup && (
-        <p className="notice">
-          No owner email is set for this site, so nobody can become its owner. Publish the site again from
-          the platform, or add the owner's email to ownerEmails in src/server/auth-settings.ts.
-        </p>
-      )}
       {viewer && !viewer.emailVerified && (
         <p className="notice">Your email address is not confirmed yet. Check your inbox for the link.</p>
       )}

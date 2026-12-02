@@ -1,7 +1,20 @@
--- Fake starter data for the PREVIEW Database only: the editor runs it after
--- `npx prisma migrate reset`, or on demand with `npx prisma db seed`.
--- Live data never comes from here. No users: create them by signing up. Safe to run twice: each block only fills an
--- empty table.
+-- prisma/seed.sql: made-up sample data. Never for a live database.
+-- Where it is loaded: the Preview Database, a review copy, the staging database when the owner
+-- presses "Load sample data" (never their live one), and your own machine with `npx prisma db seed`.
+-- No users: people sign up. Safe to run twice (each block only fills an empty table), all or nothing.
+BEGIN;
+
+-- Stop when real data is there: the restaurant's site is already in use.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM "jobs" WHERE "slug" NOT IN ('chef-de-partie', 'weekend-front-of-house'))
+    OR EXISTS (SELECT 1 FROM "specials" WHERE "title" NOT IN ('Brixham crab on toast', 'Wood-roast partridge', 'Quince and almond tart'))
+    OR EXISTS (SELECT 1 FROM "delivery_areas" WHERE "outcode" NOT IN ('BS1', 'BS2', 'BS6', 'BS7'))
+  THEN
+    RAISE EXCEPTION 'prisma/seed.sql is sample data and this site is already in use. Nothing was changed.';
+  END IF;
+END $$;
+
 INSERT INTO "jobs" ("slug", "title", "company", "location", "type", "remote", "description", "apply_url", "status", "created_by", "updated_at")
 SELECT v.slug, v.title, v.company, v.location, v.type, v.remote, v.description, v.apply_url, 'open', 0, now()
 FROM (VALUES
@@ -14,7 +27,7 @@ FROM (VALUES
 ) AS v(slug, title, company, location, type, remote, description, apply_url)
 WHERE NOT EXISTS (SELECT 1 FROM "jobs");
 
--- Today's specials board (the owner keeps it current from /portal/specials).
+-- Today's specials board (the owner keeps it current from /dashboard/specials).
 INSERT INTO "specials" ("title", "description", "price_cents", "available", "updated_at")
 SELECT v.title, v.description, v.price_cents, true, now()
 FROM (VALUES
@@ -24,8 +37,8 @@ FROM (VALUES
 ) AS v(title, description, price_cents)
 WHERE NOT EXISTS (SELECT 1 FROM "specials");
 
--- Example delivery areas around Stokes Croft (the owner sets the real ones in /portal/delivery-areas).
--- The delivery menu starts empty: "Copy in the website menu" in /portal/delivery-menu fills it.
+-- Example delivery areas around Stokes Croft (the owner sets the real ones in /dashboard/delivery-areas).
+-- The delivery menu starts empty: "Copy in the website menu" in /dashboard/delivery-menu fills it.
 INSERT INTO "delivery_areas" ("outcode", "label", "fee_cents", "min_order_cents", "active", "updated_at")
 SELECT v.outcode, v.label, v.fee_cents, v.min_order_cents, true, now()
 FROM (VALUES
@@ -35,3 +48,5 @@ FROM (VALUES
   ('BS7', 'Bishopston, Horfield', 350, 2000)
 ) AS v(outcode, label, fee_cents, min_order_cents)
 WHERE NOT EXISTS (SELECT 1 FROM "delivery_areas");
+
+COMMIT;

@@ -44,7 +44,7 @@ CREATE TABLE "delivery_areas" (
 );
 
 -- CreateTable
-CREATE TABLE "orders" (
+CREATE TABLE "delivery_orders" (
     "id" SERIAL NOT NULL,
     "reference" VARCHAR(12) NOT NULL,
     "status" VARCHAR(12) NOT NULL DEFAULT 'placed',
@@ -65,11 +65,11 @@ CREATE TABLE "orders" (
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(3) NOT NULL,
 
-    CONSTRAINT "orders_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "delivery_orders_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
-CREATE TABLE "order_lines" (
+CREATE TABLE "delivery_order_lines" (
     "id" SERIAL NOT NULL,
     "order_id" INTEGER NOT NULL,
     "menu_item_id" INTEGER NOT NULL,
@@ -77,7 +77,7 @@ CREATE TABLE "order_lines" (
     "unit_price_cents" INTEGER NOT NULL,
     "quantity" INTEGER NOT NULL,
 
-    CONSTRAINT "order_lines_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "delivery_order_lines_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -90,39 +90,39 @@ CREATE INDEX "menu_items_category_id_position_id_idx" ON "menu_items"("category_
 CREATE UNIQUE INDEX "delivery_areas_outcode_key" ON "delivery_areas"("outcode");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "orders_reference_key" ON "orders"("reference");
+CREATE UNIQUE INDEX "delivery_orders_reference_key" ON "delivery_orders"("reference");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "orders_tracking_hash_key" ON "orders"("tracking_hash");
+CREATE UNIQUE INDEX "delivery_orders_tracking_hash_key" ON "delivery_orders"("tracking_hash");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "orders_request_key_key" ON "orders"("request_key");
+CREATE UNIQUE INDEX "delivery_orders_request_key_key" ON "delivery_orders"("request_key");
 
 -- CreateIndex
-CREATE INDEX "orders_status_id_idx" ON "orders"("status", "id");
+CREATE INDEX "delivery_orders_status_id_idx" ON "delivery_orders"("status", "id");
 
 -- CreateIndex
-CREATE INDEX "orders_user_id_id_idx" ON "orders"("user_id", "id");
+CREATE INDEX "delivery_orders_user_id_id_idx" ON "delivery_orders"("user_id", "id");
 
 -- CreateIndex
-CREATE INDEX "orders_ip_hash_created_at_idx" ON "orders"("ip_hash", "created_at");
+CREATE INDEX "delivery_orders_ip_hash_created_at_idx" ON "delivery_orders"("ip_hash", "created_at");
 
 -- CreateIndex
-CREATE INDEX "order_lines_order_id_id_idx" ON "order_lines"("order_id", "id");
+CREATE INDEX "delivery_order_lines_order_id_id_idx" ON "delivery_order_lines"("order_id", "id");
 
 -- AddForeignKey
 ALTER TABLE "menu_items" ADD CONSTRAINT "menu_items_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "menu_categories"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "order_lines" ADD CONSTRAINT "order_lines_order_id_fkey" FOREIGN KEY ("order_id") REFERENCES "orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "delivery_order_lines" ADD CONSTRAINT "delivery_order_lines_order_id_fkey" FOREIGN KEY ("order_id") REFERENCES "delivery_orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Checks the schema can't express (the validators check first).
 ALTER TABLE "menu_items" ADD CONSTRAINT "menu_items_price_check" CHECK ("price_cents" >= 0);
 ALTER TABLE "delivery_areas" ADD CONSTRAINT "delivery_areas_money_check" CHECK ("fee_cents" >= 0 AND "min_order_cents" >= 0);
-ALTER TABLE "orders" ADD CONSTRAINT "orders_status_check"
+ALTER TABLE "delivery_orders" ADD CONSTRAINT "delivery_orders_status_check"
   CHECK ("status" IN ('placed', 'accepted', 'on_the_way', 'delivered', 'cancelled'));
-ALTER TABLE "orders" ADD CONSTRAINT "orders_money_check"
+ALTER TABLE "delivery_orders" ADD CONSTRAINT "delivery_orders_money_check"
   CHECK ("subtotal_cents" >= 0 AND "delivery_fee_cents" >= 0 AND "total_cents" = "subtotal_cents" + "delivery_fee_cents");
-ALTER TABLE "order_lines" ADD CONSTRAINT "order_lines_quantity_check" CHECK ("quantity" > 0 AND "unit_price_cents" >= 0);
+ALTER TABLE "delivery_order_lines" ADD CONSTRAINT "delivery_order_lines_quantity_check" CHECK ("quantity" > 0 AND "unit_price_cents" >= 0);
 
 COMMIT;

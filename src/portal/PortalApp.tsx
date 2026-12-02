@@ -3,6 +3,7 @@ import {createRouter, RouterProvider} from '@tanstack/react-router';
 import {useEffect, useState} from 'react';
 
 import {postJson} from '../lib/form';
+import {finishProgress, installPageProgress, startProgress} from '../lib/page-progress';
 import {siteFetch} from '../platform/browser';
 
 import {ApiError} from './api';
@@ -10,7 +11,7 @@ import {RouteError, RoutePending, routeTree} from './routes';
 
 /**
  * The portal: rendered ONLY in the browser (`client:only="react"`) by
- * `src/pages/portal/[...path].astro`, which answers every `/portal/*` URL, so
+ * `src/pages/dashboard/[...path].astro`, which answers every `/dashboard/*` URL, so
  * deep links and reloads work. Move it by changing `basepath` and that page's
  * folder together — never under `/api` or another platform path.
  *
@@ -31,7 +32,7 @@ const queryClient = new QueryClient({
 
 const router = createRouter({
   routeTree,
-  basepath: '/portal',
+  basepath: '/dashboard',
   context: {queryClient},
   defaultPreload: 'intent',
   // The router never caches loader results itself: Query does (staleTime above).
@@ -43,6 +44,13 @@ const router = createRouter({
   defaultErrorComponent: RouteError,
 });
 
+// The same bar as the public pages. Only a screen that takes a moment shows it.
+router.subscribe('onBeforeLoad', event => {
+  if (event.pathChanged) startProgress();
+});
+router.subscribe('onResolved', finishProgress);
+installPageProgress();
+
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;
@@ -50,7 +58,7 @@ declare module '@tanstack/react-router' {
 }
 
 /**
- * `/portal/?owner_ticket=…`: the editor's "Open portal" (one click from EzyStudio, into the
+ * `/dashboard/?owner_ticket=…` (the platform opens `/portal/?owner_ticket=…`, which redirects here): the editor's "Open portal" (one click from the dashboard, into the
  * Preview). The Preview's cookies travel in headers, so only a fetch can sign in there: the ticket
  * goes to `POST /site-api/auth/owner` once, leaves the address at once, and then the portal opens
  * signed in. Two-step sign-in on: its code step first. A spent or expired ticket: the sign-in page.

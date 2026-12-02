@@ -26,6 +26,8 @@ export interface Viewer {
   /** The viewer's OWN email. Never put another user's email in a viewer. */
   email: string | null;
   emailVerified: boolean;
+  /** The site owner, who comes from the dashboard: their sign-in isn't managed here (auth/owner.ts). */
+  platformOwner?: boolean;
 }
 
 /** What a signed-in viewer may do: their role slugs and every codename those roles grant. */
@@ -38,6 +40,8 @@ export interface Access {
 export interface AdminUser {
   id: number;
   email: string;
+  /** The site owner, from the dashboard: not editable here. */
+  platformOwner: boolean;
   name: string;
   status: string;
   emailVerified: boolean;
@@ -54,6 +58,11 @@ export interface RoleRow {
   description: string | null;
   isSystem: boolean;
   permissions: string[];
+  /**
+   * How many people hold it, counted up to 100 (`more`: there are more than 100). Only on the
+   * roles list (`GET /admin/roles`); a bounded count through the `(role_id, user_id)` index.
+   */
+  members?: {count: number; more: boolean};
 }
 
 export interface PermissionRow {
@@ -69,6 +78,8 @@ export interface AuditRow {
   actor: {id: number; name: string} | null;
   action: string;
   target: string | null;
+  /** The person acted on, when the target is a user that still exists ("Sam Rivera"). */
+  targetName?: string | null;
   meta: Record<string, unknown> | null;
   createdAt: string;
 }

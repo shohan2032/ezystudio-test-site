@@ -127,6 +127,32 @@ export const csrf = createMiddleware(async (c, next) => {
 });
 
 /**
+ * `csrf` for a route that a plain HTML `<form method="post">` may also reach WITHOUT JavaScript
+ * (the payments Buy button, src/server/routes/checkout.ts): mount that route BEFORE `csrf` in
+ * `app.ts`, after `sameOrigin`, with this. A write passes when it carries the double-submit token
+ * (the `x-csrf-token` header, or a `csrf` form field), or when it is a form post the browser
+ * itself marks same-origin (`Sec-Fetch-Site: same-origin`: Fetch Metadata, which a cross-site
+ * page cannot forge). Everything else is the same 403 as `csrf`.
+ */
+export const formCsrf = createMiddleware(async (c, next) => {
+  if (SAFE_METHODS.has(c.req.method)) return next();
+  const cookie = readCookie(c.req.header('cookie'), cookieName(CSRF_COOKIE, c.req.url));
+  const type = c.req.header('content-type') ?? '';
+  const isForm = type.startsWith('application/x-www-form-urlencoded') || type.startsWith('multipart/form-data');
+  let sent = c.req.header(CSRF_HEADER) ?? '';
+  if (!sent && isForm) {
+    const field = (await c.req.parseBody().catch(() => ({}) as Record<string, unknown>))['csrf'];
+    sent = typeof field === 'string' ? field : '';
+  }
+  const tokenOk = Boolean(cookie && sent && constantTimeEqualText(cookie, sent));
+  const fetchMetadataOk = isForm && c.req.header('sec-fetch-site') === 'same-origin';
+  if (!tokenOk && !fetchMetadataOk) {
+    return c.json(problem('csrf_failed', 'This form has expired. Reload the page and try again.'), 403);
+  }
+  await next();
+});
+
+/**
  * Who is visiting (`c.var.viewer`). Any answer built from it is private to
  * that visitor: `Cache-Control: private, no-store`.
  */

@@ -27,7 +27,7 @@ export async function tooManyRecent(
     table === 'booking'
       ? await db.booking.findMany({where, select, take: max + 1})
       : table === 'order'
-        ? await db.order.findMany({where, select, take: max + 1})
+        ? await db.deliveryOrder.findMany({where, select, take: max + 1})
         : await db.enquiry.findMany({where, select, take: max + 1});
   return rows.length >= max;
 }

@@ -50,7 +50,7 @@ export const siteQuery = queryOptions({
 
 export const healthQuery = queryOptions({
   queryKey: ['health'],
-  queryFn: () => read<{database: boolean; auth: boolean; siteKey: boolean; ownerSetup: boolean}>(api.health.$get()),
+  queryFn: () => read<{database: boolean; auth: boolean; siteKey: boolean}>(api.health.$get()),
 });
 
 export type UsersPage = {users: AdminUser[]; nextBefore: number | null};
@@ -70,7 +70,7 @@ export const firstAuditQuery = queryOptions({
   queryFn: () => read<AuditPage>(api.admin.audit.$get({query: {before: ''}})),
 });
 
-/** `/portal/users`: every account, newest first, filtered by exact email and status. */
+/** `/dashboard/users`: every account, newest first, filtered by exact email and status. */
 export const usersQuery = (filter: {email: string; status: string}) =>
   infiniteQueryOptions({
     queryKey: ['users', filter],
@@ -80,7 +80,7 @@ export const usersQuery = (filter: {email: string; status: string}) =>
     getNextPageParam: last => (last.nextBefore ? String(last.nextBefore) : undefined),
   });
 
-/** `/portal/jobs`: every job, open and closed. */
+/** `/dashboard/jobs`: every job, open and closed. */
 export const manageJobsQuery = infiniteQueryOptions({
   queryKey: ['jobs', 'manage'],
   initialPageParam: undefined as string | undefined,
@@ -88,7 +88,7 @@ export const manageJobsQuery = infiniteQueryOptions({
   getNextPageParam: last => (last.nextBefore ? String(last.nextBefore) : undefined),
 });
 
-/** `/portal/activity`: the audit log, newest first. */
+/** `/dashboard/activity`: the audit log, newest first. */
 export const auditQuery = infiniteQueryOptions({
   queryKey: ['audit'],
   initialPageParam: undefined as string | undefined,
@@ -124,7 +124,7 @@ export const sessionsQuery = queryOptions({
 
 // ------------------------------------------------------------- restaurant --
 
-/** `/portal/bookings`: requests waiting for an answer, newest first. */
+/** `/dashboard/bookings`: requests waiting for an answer, newest first. */
 export const waitingBookingsQuery = infiniteQueryOptions({
   queryKey: ['bookings', 'waiting'],
   initialPageParam: undefined as string | undefined,
@@ -133,7 +133,7 @@ export const waitingBookingsQuery = infiniteQueryOptions({
   getNextPageParam: last => (last.nextBefore ? String(last.nextBefore) : undefined),
 });
 
-/** `/portal/bookings`: one day's diary, by time. */
+/** `/dashboard/bookings`: one day's diary, by time. */
 export const dayBookingsQuery = (date: string) =>
   queryOptions({
     queryKey: ['bookings', 'day', date],
@@ -146,7 +146,7 @@ export const firstWaitingBookingsQuery = queryOptions({
   queryFn: () => read<BookingsPage>(api.bookings.manage.$get({query: {view: 'waiting', date: '', before: ''}})),
 });
 
-/** `/portal/bookings/mine`: the signed-in guest's own bookings. */
+/** `/dashboard/bookings/mine`: the signed-in guest's own bookings. */
 export const myBookingsQuery = infiniteQueryOptions({
   queryKey: ['bookings', 'mine'],
   initialPageParam: undefined as string | undefined,
@@ -155,7 +155,7 @@ export const myBookingsQuery = infiniteQueryOptions({
   getNextPageParam: last => (last.nextBefore ? String(last.nextBefore) : undefined),
 });
 
-/** `/portal/enquiries`, filtered by status ('' = all). */
+/** `/dashboard/enquiries`, filtered by status ('' = all). */
 export const enquiriesQuery = (status: string) =>
   infiniteQueryOptions({
     queryKey: ['enquiries', status],
@@ -170,7 +170,7 @@ export const firstNewEnquiriesQuery = queryOptions({
   queryFn: () => read<EnquiriesPage>(api.enquiries.manage.$get({query: {status: 'new', before: ''}})),
 });
 
-/** `/portal/specials`: every dish, on and off the board. */
+/** `/dashboard/specials`: every dish, on and off the board. */
 export const manageSpecialsQuery = queryOptions({
   queryKey: ['specials', 'manage'],
   queryFn: () => read<{specials: Special[]}>(api.specials.manage.$get()),
@@ -181,13 +181,13 @@ export const manageSpecialsQuery = queryOptions({
 /** How often the kitchen's order list reads again while it is open. */
 export const ORDERS_REFRESH_MS = 20_000;
 
-/** `/portal/orders`: orders still to deal with, oldest first (bounded on the server). */
+/** `/dashboard/orders`: orders still to deal with, oldest first (bounded on the server). */
 export const activeOrdersQuery = queryOptions({
   queryKey: ['orders', 'active'],
   queryFn: () => read<OrdersPage>(api.orders.manage.$get({query: {view: 'active', before: ''}})),
 });
 
-/** `/portal/orders`: delivered and cancelled, newest first. */
+/** `/dashboard/orders`: delivered and cancelled, newest first. */
 export const pastOrdersQuery = infiniteQueryOptions({
   queryKey: ['orders', 'past'],
   initialPageParam: undefined as string | undefined,
@@ -195,7 +195,7 @@ export const pastOrdersQuery = infiniteQueryOptions({
   getNextPageParam: last => (last.nextBefore ? String(last.nextBefore) : undefined),
 });
 
-/** `/portal/my-orders`: the signed-in customer's own orders. */
+/** `/dashboard/my-orders`: the signed-in customer's own orders. */
 export const myOrdersQuery = infiniteQueryOptions({
   queryKey: ['orders', 'mine'],
   initialPageParam: undefined as string | undefined,
@@ -203,7 +203,7 @@ export const myOrdersQuery = infiniteQueryOptions({
   getNextPageParam: last => (last.nextBefore ? String(last.nextBefore) : undefined),
 });
 
-/** `/portal/delivery-menu` and `/portal/delivery-areas`: everything, for the editors. */
+/** `/dashboard/delivery-menu` and `/dashboard/delivery-areas`: everything, for the editors. */
 export const manageDeliveryQuery = queryOptions({
   queryKey: ['delivery', 'manage'],
   queryFn: () => read<{categories: MenuCategoryRow[]; areas: DeliveryAreaRow[]}>(api.delivery.manage.$get()),

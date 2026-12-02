@@ -9,7 +9,7 @@ import {Button} from '../ui';
 
 
 /**
- * `/portal/users` (site:user:read): every account, newest first, keyset-paged.
+ * `/dashboard/users` (site:user:read): every account, newest first, keyset-paged.
  * Find one by its exact email. Actions need site:user:update; the server
  * refuses anything that would act on someone with more access than you.
  */

@@ -4,7 +4,7 @@ import {defineConfig} from 'astro/config';
 
 // Pages render on request on a Cloudflare Worker (marketing and account pages
 // are prerendered). Beside them the same Worker serves the portal
-// (`/portal/*`, a React app) and the Site API (`/site-api/*`, a Hono app).
+// (`/dashboard/*`, a React app) and the Site API (`/site-api/*`, a Hono app).
 // One project, one build, one dev server.
 //
 // Public pages stay real HTML pages (best for search), navigated client-side
@@ -19,7 +19,7 @@ export default defineConfig({
   // on hover or focus (`hover`), the header nav as soon as it is on screen
   // (`data-astro-prefetch="viewport"` in Base.astro: phones have no hover).
   // OPT-IN, not `prefetchAll`: only links to PRERENDERED pages are marked.
-  // Per-visit pages (`/jobs/*`, `/portal`) answer `no-store`, so a prefetch of
+  // Per-visit pages (`/jobs/<slug>/`, `/dashboard`) answer `no-store`, so a prefetch of
   // them would be thrown away (a wasted Worker request), and the portal
   // preloads its own screens (TanStack Router). Skipped on slow connections
   // and with Data Saver. The script is a small deferred module from 'self'.
@@ -56,20 +56,23 @@ export default defineConfig({
     // Astro writes a Content-Security-Policy into every page, with a hash for
     // each script and style it emits: no inline code it did not write runs.
     // `connect-src 'self'`: the browser only ever talks to this site's own
-    // `/site-api`. Images may come from any https CDN (logos, blog covers).
+    // `/site-api` (file uploads too: their URL is a path on this site). Images, audio and
+    // video may come from any https CDN (logos, blog covers, stored files' signed links).
     // Frame protection is a header (`X-Frame-Options`, src/platform/headers.ts
     // and public/_headers): a meta CSP cannot set `frame-ancestors`.
     csp: {
       directives: [
         "default-src 'self'",
         "img-src 'self' https: data:",
+        // Stored audio and video play from signed storage links (docs/agent/files.md).
+        "media-src 'self' https: blob:",
         "font-src 'self'",
         "connect-src 'self'",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
         // Blog posts may embed these players (src/platform/sanitize.ts allows them).
-        'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com',
+        'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://fast.wistia.net',
       ],
     },
   },

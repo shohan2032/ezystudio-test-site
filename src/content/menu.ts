@@ -1,7 +1,7 @@
 /**
  * The menu (`/menu/`). Edit the dishes and prices here; it goes live with the
  * next Publish. Day-to-day dishes belong on TODAY'S SPECIALS instead
- * (`/portal/specials`), which change without a Publish.
+ * (`/dashboard/specials`), which change without a Publish.
  *
  * ⚠ PLACEHOLDER dishes and prices: every price below is made up for the
  * first version. Replace them with your own.

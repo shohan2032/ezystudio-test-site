@@ -13,7 +13,7 @@ import {PERMISSIONS} from '../permissions';
  * Public:
  *   POST /site-api/enquiries
  *
- * Holders of `site:enquiry:manage` (`/portal/enquiries`):
+ * Holders of `site:enquiry:manage` (`/dashboard/enquiries`):
  *   GET    /site-api/enquiries/manage?status=&before=   newest first; status '' = all
  *   PATCH  /site-api/enquiries/manage/:id {status}      new, replied, closed
  *   DELETE /site-api/enquiries/manage/:id               remove (their contact details go with it)

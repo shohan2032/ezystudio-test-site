@@ -49,7 +49,7 @@ const label = (t: string) => t.replace('-', ' ').replace(/^\w/, c => c.toUpperCa
         <div class="prose">{paragraphs.map(p => <p>{p}</p>)}</div>
         <div class="actions">
           <a class="button" href={job.applyUrl} rel="noopener noreferrer" target="_blank">Apply</a>
-          {abilities.manageJobs && <a class="button ghost" href="/portal/jobs">Manage jobs</a>}
+          {abilities.manageJobs && <a class="button ghost" href="/dashboard/jobs">Manage jobs</a>}
         </div>
       </main>
     </Base>

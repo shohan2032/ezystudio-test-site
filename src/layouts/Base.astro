@@ -5,7 +5,7 @@
  * layout never makes an API call of its own.
  *
  * Sign-in pages live under `/account/*` on this site (prerendered); the
- * dashboard is `/portal`. Plain `<a href>` to both.
+ * dashboard is `/dashboard`. Plain `<a href>` to both.
  *
  * Navigation between public pages is CLIENT-SIDE (`<ClientRouter />`): real
  * server-rendered pages (best for search), swapped in without a reload and
@@ -13,7 +13,7 @@
  * (performance.md "Scripts with the ClientRouter"); the portal has no router, so
  * it is a full load. Only links to PRERENDERED pages carry `data-astro-prefetch` (fetched on hover;
  * the header nav as soon as it is on screen). Pages rendered per visit
- * (`/jobs/*`, `/portal`) answer `no-store`: a prefetch of them is thrown away.
+ * (`/jobs/<slug>/`, `/dashboard`) answer `no-store`: a prefetch of them is thrown away.
  *
  * Structured data (JSON-LD, src/lib/seo.ts): the home page gets `WebSite` +
  * `Organization`; a page passes its own in `jsonLd` (a post, a job).
@@ -58,6 +58,8 @@ interface Props {
   secretInUrl?: boolean;
   /** The page's own structured data (src/lib/seo.ts): `postJsonLd(…)`, `jobJsonLd(…)`. */
   jsonLd?: JsonLd;
+  /** A list page's JSON route (`/site-api/jobs`): the browser starts fetching it with the page, not after it. */
+  preloadData?: string;
 }
 
 const {
@@ -74,6 +76,7 @@ const {
   noindex = false,
   secretInUrl = false,
   jsonLd,
+  preloadData,
 } = Astro.props;
 // The restaurant's own name (src/content/site.ts), not the platform's project name.
 const name = RESTAURANT.name;
@@ -87,7 +90,7 @@ const canonical = noindex || secretInUrl ? null : absoluteUrl(withSlash(path));
 const socialImage = image ? absoluteUrl(image) : null;
 const active = (href: string) => (href === '/' ? path === '/' : withSlash(path).startsWith(withSlash(href)));
 // Back to this page after signing in. A PATH only (`safeNext` refuses anything else).
-const back = encodeURIComponent(path.startsWith('/account') ? '/portal' : `${path}${isStatic ? '' : Astro.url.search}`);
+const back = encodeURIComponent(path.startsWith('/account') ? '/dashboard' : `${path}${isStatic ? '' : Astro.url.search}`);
 // The editor Preview's gateway drops cookies: the server never sees the session
 // there, so every page fills the visitor in in the browser, like a prerendered one.
 const hydrate = isStatic || (config.preview && viewer.state !== 'user');
@@ -109,6 +112,7 @@ const structured = indexable
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
+    {preloadData && <link rel="preload" href={preloadData} as="fetch" crossorigin="anonymous" />}
     {noindex && <meta name="robots" content="noindex" />}
     {secretInUrl && <meta name="referrer" content="no-referrer" />}
     <meta property="og:site_name" content={name} />
@@ -143,7 +147,7 @@ const structured = indexable
         <div class="mast-util">
           <p class="mast-facts">{RESTAURANT.tagline} · {RESTAURANT.neighbourhood} · <a href={RESTAURANT.phoneHref}>{RESTAURANT.phone}</a></p>
           <div class="mast-session">
-            <a href="/portal" data-user-only hidden={viewer.state !== 'user'}>Dashboard</a>
+            <a href="/dashboard" data-user-only hidden={viewer.state !== 'user'}>Dashboard</a>
             <span class="mast-session" data-session>
               {viewer.state === 'user' ? (
                 <>
@@ -245,7 +249,7 @@ const structured = indexable
           <p>
             <a href={RESTAURANT.instagram} rel="noopener noreferrer" target="_blank">Instagram</a> ·
             <a href="/rss.xml">News feed</a> ·
-            <a href="/portal">Staff &amp; account</a>
+            <a href="/dashboard">Staff &amp; account</a>
           </p>
         </div>
       </div>

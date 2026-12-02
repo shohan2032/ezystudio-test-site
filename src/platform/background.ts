@@ -24,7 +24,7 @@ import manifest from '../../background.json';
  * `DontRetry` when trying again cannot help (bad data, a rule): it fails at once, with your message.
  * A handler may run more than once (at-least-once): make it safe to repeat (use `job.id`).
  * Each run has 60 seconds: split big work into more jobs. A job sent with no delay starts within
- * about a second or two. The Worker reaches only the platform and the Site Database.
+ * about a second or two. Calls to other services: `docs/agent/security.md`.
  */
 
 export interface JobInfo {
@@ -89,7 +89,7 @@ export const DELIVERY_PATH = '/site-api/_platform/jobs';
 const NAME = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const MAX_DATA_BYTES = 32 * 1024;
 const MAX_BODY_BYTES = 64 * 1024;
-const SIGNATURE_TOLERANCE_SECONDS = 300;
+export const SIGNATURE_TOLERANCE_SECONDS = 300;
 const TIMEOUT_MS = 8000;
 const DEFAULT_TRIES = 5;
 
@@ -104,8 +104,8 @@ function triesOf(list: string): number {
   return Number.isInteger(retries) ? Number(retries) + 1 : DEFAULT_TRIES;
 }
 
-/** The request body as text, refusing (null) past `max` bytes even without a content-length. */
-async function readCapped(request: Request, max: number): Promise<string | null> {
+/** The request body as text, refusing (null) past `max` bytes even without a content-length. Also used by `./payments`. */
+export async function readCapped(request: Request, max: number): Promise<string | null> {
   if (!request.body) return '';
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -258,12 +258,13 @@ export async function cancelJob(requestUrl: string | URL, target: {id: string} |
 
 /* ------------------------------- delivery ------------------------------- */
 
+/** A JSON answer that no cache keeps. */
+export const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json', 'cache-control': 'no-store'}});
+
 export function isJobDelivery(url: string | URL): boolean {
   return new URL(url).pathname === DELIVERY_PATH;
 }
-
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json', 'cache-control': 'no-store'}});
 
 const hex = (buffer: ArrayBuffer) => [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -275,7 +276,8 @@ function sameHex(a: string, b: string): boolean {
   return diff === 0;
 }
 
-async function signatureOk(secret: string, body: string, header: string | null): Promise<boolean> {
+/** A platform delivery's `x-site-signature` (`t=…,v1=…`) checks out for `body`. Also used by `./payments`. */
+export async function signatureOk(secret: string, body: string, header: string | null): Promise<boolean> {
   if (!header || header.length > 1024) return false;
   let t = NaN;
   const given: string[] = [];
@@ -307,7 +309,7 @@ async function signatureOk(secret: string, body: string, header: string | null):
 const DELIVERY_ROWS_KEPT_MS = 24 * 60 * 60 * 1000;
 
 /** The `job_deliveries` table is not there (a database from before this template version). */
-function tableMissing(error: unknown): boolean {
+export function tableMissing(error: unknown): boolean {
   const e = error as {code?: string; message?: string; meta?: {driverAdapterError?: {cause?: {kind?: string; originalCode?: string}}}};
   const cause = e?.meta?.driverAdapterError?.cause;
   return (

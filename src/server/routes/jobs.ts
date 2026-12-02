@@ -13,7 +13,7 @@ import {PERMISSIONS} from '../permissions';
  *   GET /site-api/jobs/:slug                           one open job
  *   GET /site-api/jobs/sitemap                         slugs of the newest open jobs (/sitemap.xml)
  *
- * Holders of `site:job:manage`, from the dashboard (`/portal/jobs`):
+ * Holders of `site:job:manage`, from the dashboard (`/dashboard/jobs`):
  *   GET    /site-api/jobs/manage?before=   every job, any status
  *   GET    /site-api/jobs/manage/:id       one job, any status (for editing)
  *   POST   /site-api/jobs                  create

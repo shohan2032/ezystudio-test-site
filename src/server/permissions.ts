@@ -16,7 +16,7 @@ import {abilitiesOf, type AbilitiesOf, codenamesOf, CORE_PERMISSIONS, definePerm
  */
 export const CATALOGUE = definePermissions({
   ...CORE_PERMISSIONS,
-  /** Post, edit, close and delete jobs (`/portal/jobs`). */
+  /** Post, edit, close and delete jobs (`/dashboard/jobs`). */
   JOB_MANAGE: {
     codename: 'site:job:manage',
     title: 'Manage jobs',
@@ -25,7 +25,7 @@ export const CATALOGUE = definePermissions({
     ability: 'manageJobs',
     roles: ['admin'],
   },
-  /** See, confirm, decline and cancel table bookings (`/portal/bookings`). */
+  /** See, confirm, decline and cancel table bookings (`/dashboard/bookings`). */
   BOOKING_MANAGE: {
     codename: 'site:booking:manage',
     title: 'Manage bookings',
@@ -34,7 +34,7 @@ export const CATALOGUE = definePermissions({
     ability: 'manageBookings',
     roles: ['admin'],
   },
-  /** Read and answer private dining and events enquiries (`/portal/enquiries`). */
+  /** Read and answer private dining and events enquiries (`/dashboard/enquiries`). */
   ENQUIRY_MANAGE: {
     codename: 'site:enquiry:manage',
     title: 'Manage enquiries',
@@ -43,7 +43,7 @@ export const CATALOGUE = definePermissions({
     ability: 'manageEnquiries',
     roles: ['admin'],
   },
-  /** Keep today’s specials board current (`/portal/specials`). */
+  /** Keep today’s specials board current (`/dashboard/specials`). */
   MENU_MANAGE: {
     codename: 'site:menu:manage',
     title: 'Manage specials',
@@ -52,7 +52,7 @@ export const CATALOGUE = definePermissions({
     ability: 'manageMenu',
     roles: ['admin'],
   },
-  /** Take delivery orders and move them along (`/portal/orders`). */
+  /** Take delivery orders and move them along (`/dashboard/orders`). */
   ORDER_MANAGE: {
     codename: 'site:order:manage',
     title: 'Manage delivery orders',
@@ -61,7 +61,7 @@ export const CATALOGUE = definePermissions({
     ability: 'manageOrders',
     roles: ['admin'],
   },
-  /** Edit the delivery menu and the areas we deliver to (`/portal/delivery-menu`, `/portal/delivery-areas`). */
+  /** Edit the delivery menu and the areas we deliver to (`/dashboard/delivery-menu`, `/dashboard/delivery-areas`). */
   DELIVERY_MANAGE: {
     codename: 'site:delivery:manage',
     title: 'Manage the delivery menu',

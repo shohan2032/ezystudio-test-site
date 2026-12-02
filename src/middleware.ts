@@ -1,6 +1,8 @@
 import {defineMiddleware} from 'astro:middleware';
 
 import {SELF_FETCH_HEADER} from './platform/api';
+import {config} from './platform/config';
+import {forwardPlatformFiles, PLATFORM_FILES_PREFIX} from './platform/files';
 import {applySecurityHeaders} from './platform/headers';
 import {inRequestScope} from './platform/request-scope';
 
@@ -14,7 +16,10 @@ import {inRequestScope} from './platform/request-scope';
  *    this site's 404 page, which fetches the brand again… Every server-side
  *    platform fetch carries `SELF_FETCH_HEADER`, and such a request is
  *    answered here with a bare 404.
- * 3. Adds the security headers (`src/platform/headers.ts`).
+ * 3. In the editor Preview and on your own machine, hands file uploads and public file links
+ *    (`/__platform/files/*`) to the platform, which answers them itself when deployed
+ *    (`src/platform/files.ts`).
+ * 4. Adds the security headers (`src/platform/headers.ts`).
  */
 export const onRequest = defineMiddleware((context, next) =>
   inRequestScope(async () => {
@@ -23,6 +28,12 @@ export const onRequest = defineMiddleware((context, next) =>
         status: 404,
         headers: {'content-type': 'application/json'},
       });
+    }
+    if (
+      context.url.pathname.startsWith(PLATFORM_FILES_PREFIX) &&
+      (config.preview || import.meta.env.DEV)
+    ) {
+      return forwardPlatformFiles(context.request, context.url);
     }
     return applySecurityHeaders(await next(), context.url);
   })

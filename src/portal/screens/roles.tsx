@@ -19,7 +19,7 @@ const ROLE_RULES = {
 };
 
 /**
- * `/portal/roles` (site:role:read): what each role allows. Editing needs
+ * `/dashboard/roles` (site:role:read): what each role allows. Editing needs
  * site:role:update, and you can only grant permissions you hold yourself.
  * `owner` is fixed; built-in roles cannot be deleted.
  */

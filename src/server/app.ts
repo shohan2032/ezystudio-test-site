@@ -2,19 +2,20 @@ import {Hono} from 'hono';
 import {bodyLimit} from 'hono/body-limit';
 
 import {isPreview} from '../platform/api';
-import {adminRoutes, authRoutes, getAccess, getViewer, ownerClaimMode} from '../platform/auth';
+import {adminRoutes, authRoutes, getAccess, getViewer} from '../platform/auth';
 import {config} from '../platform/config';
 import {csrf, previewCookies, problem, sameOrigin} from '../platform/guards';
 import {syncPermissions} from '../platform/permission-sync';
 import {authSettings} from './auth-settings';
-import {abilitiesFor, CATALOGUE} from './permissions';
 import {bookingRoutes} from './routes/bookings';
+import {checkoutRoutes, membershipRoutes} from './routes/checkout';
 import {deliveryRoutes} from './routes/delivery';
 import {enquiryRoutes} from './routes/enquiries';
-import {jobRoutes} from './routes/jobs';
 import {orderRoutes} from './routes/orders';
-import {siteRoutes} from './routes/site';
 import {specialRoutes} from './routes/specials';
+import {abilitiesFor, CATALOGUE} from './permissions';
+import {jobRoutes} from './routes/jobs';
+import {siteRoutes} from './routes/site';
 
 /**
  * The Site API: this site's ONLY backend, one Hono app at `/site-api/*`.
@@ -30,6 +31,8 @@ import {specialRoutes} from './routes/specials';
  *   *    /admin/...     users, roles, audit log (admins)        platform/auth/admin.ts
  *   GET  /site          the site's brand                        routes/site.ts
  *   *    /jobs/...      the job board (Site Database)           routes/jobs.ts
+ *   *    /checkout/...  start and confirm a payment             routes/checkout.ts
+ *   *    /memberships/... the member's memberships               routes/checkout.ts
  *   *    /bookings/...  table bookings                          routes/bookings.ts
  *   *    /enquiries/... private dining enquiries                routes/enquiries.ts
  *   *    /specials/...  today's specials board                  routes/specials.ts
@@ -48,6 +51,9 @@ export const app = new Hono()
   // The editor Preview only: auth cookies carried in headers (its gateway drops cookies).
   .use(previewCookies)
   .use(sameOrigin)
+  // The Buy button posts here as a plain form too (no JavaScript): BEFORE `csrf`, with its own
+  // `formCsrf` (the token, or a same-origin form post). Keep it here (docs/agent/payments.md).
+  .route('/checkout', checkoutRoutes)
   .use(csrf)
   // No route here takes a big body; uploads never pass through the Worker.
   .use(bodyLimit({maxSize: 64 * 1024, onError: c => c.json(problem('too_large', 'That request is too large.'), 413)}))
@@ -61,8 +67,6 @@ export const app = new Hono()
       database: Boolean(config.databaseUrl),
       auth: Boolean(config.jwtSecret && config.databaseUrl),
       siteKey: Boolean(config.siteKey),
-      // false = the live site has no owner email, so nobody can become owner.
-      ownerSetup: !authSettings.firstUserBecomesOwner || ownerClaimMode(authSettings) !== 'off',
     })
   )
 
@@ -79,6 +83,7 @@ export const app = new Hono()
   .route('/admin', adminRoutes)
   .route('/site', siteRoutes)
   .route('/jobs', jobRoutes)
+  .route('/memberships', membershipRoutes)
   .route('/bookings', bookingRoutes)
   .route('/enquiries', enquiryRoutes)
   .route('/specials', specialRoutes)

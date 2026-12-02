@@ -16,6 +16,17 @@ export function formatDate(value: string | null): string {
 
 
 
+/** "$19.99" from minor units (1999, "USD"); a currency without cents (JPY) is not divided. */
+export function formatMoney(amountCents: number, currency: string, locale = 'en-US'): string {
+  try {
+    const format = new Intl.NumberFormat(locale, {style: 'currency', currency});
+    const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
+    return format.format(amountCents / 10 ** digits);
+  } catch {
+    return `${(amountCents / 100).toFixed(2)} ${currency}`;
+  }
+}
+
 /** Initials for the logo-less brand mark and the avatar-less author chip. */
 export function initials(name: string): string {
   return name

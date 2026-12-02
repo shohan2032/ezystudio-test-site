@@ -55,8 +55,8 @@ export const noteRoutes = new Hono()
   });
 ```
 It needs a `notes` table (`database.md`: model, migration, `npx prisma generate`) and the
-`site:note:create` codename (`roles-and-permissions.md`: `NOTE_CREATE` in `PERMISSIONS` and its
-migration). Then in `app.ts`: `.route('/notes', noteRoutes)` (chained, before `.notFound`). A query param in
+`site:note:create` codename (`roles-and-permissions.md`: ONE entry in `CATALOGUE`, no
+migration; the app syncs the table itself, `src/platform/permission-sync.ts`). Then in `app.ts`: `.route('/notes', noteRoutes)` (chained, before `.notFound`). A query param in
 a validator becomes REQUIRED in the typed client: pass `''` for "none", as the portal does.
 
 ## Calling it
@@ -72,9 +72,17 @@ a validator becomes REQUIRED in the typed client: pass `''` for "none", as the p
 | `{{PUBLIC_SITE_API_PREFIX}}/initial-data` (brand) | none | `publicGet()` |
 | `{{EMAIL_ENDPOINT}}` (account emails) | `Bearer {{SITE_KEY_ENV}}` | `sendSiteEmail()` |
 | `{{SITE_API_PREFIX}}/jobs` (background jobs) | `Bearer {{SITE_KEY_ENV}}` | `sendJob()`, `cancelJob()` (`background-jobs.md`) |
-Only through `src/platform/api.ts` (fixed origin, timeout, `User-Agent`). Any other host is
-blocked deployed (egress = platform host + Site Database). Webhooks into the site: a separate
-Hono app mounted BEFORE `sameOrigin`/`csrf` in `app.ts`, verifying an HMAC signature.
+| `{{SITE_API_PREFIX}}/files` (file storage) | `Bearer {{SITE_KEY_ENV}}` | `createUpload()`, `completeUpload()`, `fileUrl()`… (`files.md`) |
+| `{{SITE_API_PREFIX}}/payments` (prices, checkout, memberships) | `Bearer {{SITE_KEY_ENV}}` | `listPrices()`, `createCheckout()`, `getCheckout()`… (`payments.md`) |
+Only through `src/platform/api.ts` (fixed origin, timeout, `User-Agent`). Other services (any
+public API) are called with `fetch` and a key from `config.ownerSecret` (`security.md` › Calling
+other services); the platform's internal network is never reachable. A webhook INTO the site
+from another service is its own route, mounted before `csrf`, that verifies the sender's
+signature with the owner's signing secret before it reads the body. Payment events come
+from the platform instead, signed, at `/site-api/_platform/payments` (`payments.md`); like job
+deliveries they are answered before the Site API. `/site-api/checkout` is mounted before `csrf`
+with `formCsrf` so the Buy button works without JavaScript: keep it there, add nothing beside it. Work that must
+happen later goes through background jobs (`background-jobs.md`).
 
 ## Paths
 Never put a page or route under `{{API_PREFIX}}` (the platform's) or `/site-api` (this app's). Account pages

@@ -7,12 +7,20 @@ import type {Viewer} from '../platform/types';
  */
 
 /** `?next=` as a same-site PATH, or the fallback. Mirrors `safeNext` on the server. */
-export function nextPath(fallback = '/portal'): string {
+export function nextPath(fallback = '/dashboard'): string {
   const value = new URLSearchParams(window.location.search).get('next');
   if (!value || value.length > 512) return fallback;
   if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback;
   if (/[\u0000-\u001f\\]/.test(value)) return fallback;
   return value;
+}
+
+/**
+ * `?next=` exactly as the page was given it (a same-site PATH), or undefined. Send THIS to the sign-in
+ * routes and go where they answer: the server decides, so an admin lands in the admin.
+ */
+export function nextParam(): string | undefined {
+  return nextPath('') || undefined;
 }
 
 /**
@@ -59,4 +67,23 @@ export function replaceWithMessage(form: HTMLFormElement, message: string, link?
   form.replaceWith(box);
   box.tabIndex = -1;
   box.focus();
+}
+
+const SIGN_UP_EMAIL = 'site-sign-up-email';
+
+/** Carries the address to the code page for this tab, so it never goes in a URL. */
+export function rememberSignUpEmail(email: string): void {
+  try {
+    sessionStorage.setItem(SIGN_UP_EMAIL, email);
+  } catch {
+    // Storage blocked: the code page asks for the address instead.
+  }
+}
+
+export function signUpEmail(): string {
+  try {
+    return sessionStorage.getItem(SIGN_UP_EMAIL) ?? '';
+  } catch {
+    return '';
+  }
 }

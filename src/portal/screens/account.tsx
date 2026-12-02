@@ -10,7 +10,7 @@ import {ErrorNote, useMe, when} from '../shared';
 import {Button, Field, PasswordChecks, PasswordInput, useForm} from '../ui';
 
 /**
- * `/portal/account`: your name, email, password, two-step sign-in, signed-in devices, and
+ * `/dashboard/account`: your name, email, password, two-step sign-in, signed-in devices, and
  * deleting the account. Every action is the auth core's (`/site-api/auth/*`, docs/agent/auth.md).
  */
 export function Account() {

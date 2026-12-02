@@ -11,8 +11,8 @@ import {PERMISSIONS} from '../permissions';
 /**
  * The delivery menu and the areas we deliver to (tables `menu_categories`,
  * `menu_items`, `delivery_areas`). `/order/` reads the public menu in the
- * browser; staff keep it current from `/portal/delivery-menu` and
- * `/portal/delivery-areas`.
+ * browser; staff keep it current from `/dashboard/delivery-menu` and
+ * `/dashboard/delivery-areas`.
  *
  * Public:
  *   GET /site-api/delivery/menu     sections, dishes (sold-out ones too, marked) and areas
@@ -324,7 +324,7 @@ export const deliveryRoutes = new Hono()
     }
   })
 
-  // Past orders keep the dish's name and price (order_lines), so deleting is safe.
+  // Past orders keep the dish's name and price (delivery_order_lines), so deleting is safe.
   .delete('/manage/dishes/:id', ...staff, async c => {
     const id = idOf(c.req.param('id'));
     if (!id) return c.json(notFound('dish'), 404);

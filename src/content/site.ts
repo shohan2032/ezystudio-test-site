@@ -110,7 +110,7 @@ export const FOOTER_NAV: NavItem[] = [
   {label: 'Home', href: '/'},
   ...NAV,
   {label: 'Book a table', href: '/book/'},
-  {label: 'Work with us', href: '/jobs/', prefetch: false},
+  {label: 'Work with us', href: '/jobs/'},
 ];
 
 /** The home page. */

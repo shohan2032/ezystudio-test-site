@@ -43,7 +43,7 @@ import {Avatar, ErrorNote, useMe, useSite} from './shared';
 import {Button} from './ui';
 
 /**
- * The portal's screens: a TanStack Router app under `/portal` (basepath),
+ * The portal's screens: a TanStack Router app under `/dashboard` (basepath),
  * served by `src/pages/portal/[...path].astro` (signed-in users only), with
  * data from the Site API through TanStack Query. Links INSIDE the portal use
  * `<Link>`; links to the website (`/`, `/blog/`, `/account/…`) are plain

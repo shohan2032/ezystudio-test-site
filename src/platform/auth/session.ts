@@ -3,6 +3,7 @@ import {getDb} from '../db';
 import {scoped} from '../request-scope';
 import type {Access, Viewer} from '../types';
 import {ACCESS_COOKIE, cookieName, readCookie, REFRESH_COOKIE} from './cookies';
+import {reconcileOwnerSeat} from './owner-seat';
 import {verifyAccessToken} from './jwt';
 
 /**
@@ -54,7 +55,7 @@ async function resolveViewer(request: Request): Promise<Viewer> {
   const [user, signIn] = await Promise.all([
     db.user.findUnique({
       where: {id: userId},
-      select: {id: true, name: true, email: true, status: true, emailVerifiedAt: true, sessionVersion: true},
+      select: {id: true, name: true, email: true, platformOwnerId: true, status: true, emailVerifiedAt: true, sessionVersion: true},
     }),
     // A sign-in is live while its family has a token nobody revoked (`@@index([familyId])`).
     db.refreshToken.findFirst({
@@ -69,8 +70,10 @@ async function resolveViewer(request: Request): Promise<Viewer> {
     state: 'user',
     id: user.id,
     name: user.name,
-    email: user.email,
+    // The owner's account holds only a placeholder address: nothing to show.
+    email: user.platformOwnerId ? '' : user.email,
     emailVerified: user.emailVerifiedAt !== null,
+    platformOwner: user.platformOwnerId !== null,
   };
 }
 
@@ -83,6 +86,8 @@ export function getAccess(request: Request): Promise<Access> {
     const viewer = await getViewer(request);
     const db = getDb();
     if (viewer.state !== 'user' || !db) return NO_ACCESS;
+    // After a deploy that changed the owner list, a previous owner loses `owner` before this read.
+    await reconcileOwnerSeat(db);
     const rows = await db.userRole.findMany({
       where: {userId: viewer.id!},
       select: {

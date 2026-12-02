@@ -1,6 +1,6 @@
 ---
 title: SEO: public pages search engines and social apps understand
-read-when: before adding or renaming a public page, changing a title or description, a URL, a social card, the sitemap, robots.txt or the RSS feed
+read-when: before adding or renaming a public page, a blog post or a content collection in the repo, changing a title or description, a URL, a social card, the sitemap, robots.txt or the RSS feed
 ---
 The public side of this app (home, about, blog, jobs) is real HTML at real URLs: prerendered or
 rendered on the server, never painted by JavaScript. Keep it so. The sign-in pages, the
@@ -52,18 +52,21 @@ portal and the Site API stay out of search.
   test or per-user page.
 - A page whose URL carries a secret (a reset token) also passes `secretInUrl` (no Referer, no
   canonical).
+- A list page's rows come as JSON, so search engines may not see them. Its title, description and intro text go in the
+  shell, and every item has its own page in `/sitemap.xml`. A short list that should rank by itself (a small category)
+  is server-rendered instead, whole, at its own path (`/shop/plants/`, not `?category=plants`).
 - Never put visitor data in a prerendered page (`AGENTS.md`).
 
 ## Sitemap, robots.txt, RSS (this site's own; keep all three)
 - `/sitemap.xml` (`src/pages/sitemap.xml.ts`, on request, cached 1 h): every page in
-  `src/pages/` found automatically (minus `/account`, `/portal`, `/site-api`, the 404 and
+  `src/pages/` found automatically (minus `/account`, `/dashboard`, `/site-api`, the 404 and
   `EXCLUDE`), every blog post (`lastmod` from its dates) and the newest open jobs (one bounded,
   indexed query: `GET /site-api/jobs/sitemap`). A NEW public dynamic route (`[slug].astro`
   with its data in the Site Database) is not found automatically: add a small bounded
   `…/sitemap` route like the jobs one and list its URLs there. A new `noindex` page goes in
   `EXCLUDE`.
 - `/robots.txt` (`src/pages/robots.txt.ts`, prerendered): allows the site, disallows only
-  `/site-api/` (JSON, no page to carry a tag), names the sitemap. `/account/*` and `/portal` are
+  `/site-api/` (JSON, no page to carry a tag), names the sitemap. `/account/*` and `/dashboard` are
   NOT disallowed on purpose: their `noindex` keeps them out of search, and a crawler only sees
   it when it may fetch the page (a `Disallow` lets the bare URL be listed from links). Keep a
   private page out of search with `noindex`, never with `Disallow`. Never `Disallow: /` or
@@ -71,6 +74,18 @@ portal and the Site API stay out of search.
 - `/rss.xml` (`src/pages/rss.xml.ts`, prerendered): the 20 newest posts; every page links it.
 - Don't add `public/robots.txt` or `public/sitemap.xml` copies (they would clash with the
   routes). `/.well-known/` files only when the owner asks (domain verification).
+
+## Content in the repo: blog posts and collections
+- **A blog post: add a Markdown file** `src/content/blog/<slug>.md` (the file name is the URL;
+  never rename a published one). Front matter is checked at build by `src/content.config.ts` (read it):
+  `title`, `description`, `publishedAt` required; a `cover` file in `src/assets/blog/` (1200×630) is optimised at build;
+  `draft: true` shows only in the Preview. Headings from `##`. It goes live with the next Publish, with the list, RSS,
+  sitemap and home page. No blog/CMS API: never fetch posts. Never paste untrusted HTML into Markdown.
+- **A collection of content in the repo** (team, FAQ, services): a content collection in
+  `src/content.config.ts` like `blog` (`glob()` for Markdown, `file()` for one JSON/YAML file)
+  with a strict schema, read with `getCollection()` in a prerendered page. Create the data file
+  FIRST, then the collection (one added before its file exists stays empty until `{{PREVIEW_COMMAND}} restart`).
+  Content the OWNER edits on the live site (without a Publish) is not a collection: it is a table (`database.md`).
 
 ## Check before "done"
 `npm run build`, then in the Preview: view the page source (one `<title>`, a description, one

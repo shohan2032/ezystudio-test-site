@@ -95,8 +95,9 @@ export const background = defineBackground({
 - **Big work:** one job per item, or a job that handles 100 items and sends the next one with the
   cursor. Each piece retries on its own.
 - `job` = `{id, list, attempt, maxAttempts, scheduledFor, group, local}`.
-- **Reach:** the Worker reaches ONLY the platform and the Site Database. A job can do database work
-  and platform calls (relayed emails to the owner). It cannot call another website or API.
+- **Reach:** a job can do database work, platform calls (relayed emails to the owner) and calls
+  to public APIs with an owner's key (`security.md` › Calling other services), each with a
+  timeout well inside the 60 seconds. The platform's internal network is never reachable.
 
 ## Lists, ordered lists and schedules (`background.json`)
 ```json
