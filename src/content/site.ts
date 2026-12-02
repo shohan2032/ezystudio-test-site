@@ -98,6 +98,7 @@ export interface NavItem {
 /** The header. Every page also sits in the footer (`FOOTER_NAV`). */
 export const NAV: NavItem[] = [
   {label: 'Menu', href: '/menu/'},
+  {label: 'Order', href: '/order/'},
   {label: 'About', href: '/about/'},
   {label: 'Events', href: '/events/'},
   {label: 'Gallery', href: '/gallery/'},
@@ -239,6 +240,18 @@ export const VISIT = {
 };
 
 /** The booking page. */
+/** The delivery page (`/order/`). Dishes, prices and areas are edited in the dashboard. */
+export const ORDER = {
+  title: 'Order for delivery',
+  lede: 'Dinner from the wood fire, brought to your door. Choose your dishes, tell us where, and pay the driver when it arrives.',
+  policy: [
+    'Pay in cash on delivery. Our drivers carry change.',
+    'We take orders while the kitchen is open, until last orders.',
+    'You can cancel online until the kitchen accepts your order. After that, call us.',
+    'Allergies? Tell us in the notes, and call if you need to talk it through.',
+  ],
+};
+
 export const BOOK = {
   title: 'Book a table',
   lede: 'Tables for up to eight, up to ninety days ahead. We keep a few seats at the bar every night for walk-ins.',

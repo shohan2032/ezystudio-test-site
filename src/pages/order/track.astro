@@ -1,0 +1,75 @@
+---
+/**
+ * Follow an order: PRERENDERED shell. The private link is
+ * `/order/track/#<token>` (in the hash, so it never reaches a server log or a
+ * Referer); the browser reads `/site-api/orders/track?t=` and refreshes every
+ * 30 seconds while the order is on its way. No name, phone or street shows
+ * here: the link may be forwarded.
+ */
+import {RESTAURANT} from '../../content/site';
+import Base from '../../layouts/Base.astro';
+import {staticContext} from '../../server/page';
+
+export const prerender = true;
+
+const {site, viewer} = await staticContext(Astro.request);
+---
+
+<Base site={site} viewer={viewer} isStatic noindex secretInUrl title="Your order" description="Follow your Fennel & Fig delivery order.">
+  <main id="main" tabindex="-1">
+    <header class="page-head shell">
+      <h1>Your order</h1>
+    </header>
+
+    <div class="shell band-tight track" id="track-app">
+      <p class="board-empty" data-track-state="loading">Finding your order…</p>
+      <div class="notice notice-error" data-track-state="missing" role="alert" hidden>
+        <p>We can’t find that order. Check you opened the whole link, or call us on <a href={RESTAURANT.phoneHref}>{RESTAURANT.phone}</a>.</p>
+      </div>
+      <div class="notice notice-error" data-track-state="error" role="alert" hidden>
+        <p>We couldn’t check your order just now.</p>
+        <button class="btn btn-quiet" type="button" data-track-retry>Try again</button>
+      </div>
+
+      <div data-track-state="ready" hidden>
+        <p class="ref" data-reference></p>
+        <ol class="track-steps" aria-label="Progress" data-steps></ol>
+        <p class="lede-lg" data-status aria-live="polite"></p>
+
+        <section class="basket" aria-labelledby="track-items-title">
+          <h2 id="track-items-title">What you ordered</h2>
+          <ul class="basket-lines" data-lines></ul>
+          <dl class="basket-totals">
+            <div><dt>Food</dt><dd data-subtotal></dd></div>
+            <div><dt data-fee-label>Delivery</dt><dd data-fee></dd></div>
+            <div class="basket-total"><dt>To pay in cash on delivery</dt><dd data-total></dd></div>
+          </dl>
+        </section>
+
+        <div class="track-cancel" data-cancel-box hidden>
+          <p class="muted">Changed your mind? You can cancel until the kitchen accepts your order.</p>
+          <div class="actions" data-cancel-ask>
+            <button class="btn btn-quiet" type="button" data-cancel>Cancel this order</button>
+          </div>
+          <div class="actions" data-cancel-confirm hidden>
+            <p><strong>Cancel this order?</strong> The kitchen won’t make it.</p>
+            <button class="btn btn-danger" type="button" data-cancel-yes>Yes, cancel it</button>
+            <button class="btn btn-quiet" type="button" data-cancel-no>Keep my order</button>
+          </div>
+          <p class="notice notice-error" data-cancel-error role="alert" hidden></p>
+        </div>
+
+        <p>Questions about your order? Call <a href={RESTAURANT.phoneHref}>{RESTAURANT.phone}</a> and quote your reference.</p>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import {mountTracking} from '../../lib/track-page';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('#track-app');
+    if (root) mountTracking(root);
+  });
+</script>

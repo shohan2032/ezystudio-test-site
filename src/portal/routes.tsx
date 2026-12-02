@@ -15,6 +15,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {Abilities} from '../lib/types';
 import {logout} from '../platform/browser';
 import {
+  activeOrdersQuery,
   auditQuery,
   dayBookingsQuery,
   enquiriesQuery,
@@ -24,10 +25,12 @@ import {
   firstUsersQuery,
   firstWaitingBookingsQuery,
   healthQuery,
+  manageDeliveryQuery,
   manageJobsQuery,
   manageSpecialsQuery,
   meQuery,
   myBookingsQuery,
+  myOrdersQuery,
   permissionsQuery,
   rolesQuery,
   sessionsQuery,
@@ -111,6 +114,7 @@ const NAV_GROUPS: {
     label: 'Workspace',
     items: [
       {to: '/', label: 'Overview', exact: true},
+      {to: '/my-orders', label: 'Your orders'},
       {to: '/my-bookings', label: 'Your bookings'},
       {to: '/account', label: 'Your account'},
     ],
@@ -118,6 +122,9 @@ const NAV_GROUPS: {
   {
     label: 'Restaurant',
     items: [
+      {to: '/orders', label: 'Delivery orders', ability: 'manageOrders'},
+      {to: '/delivery-menu', label: 'Delivery menu', ability: 'manageDelivery'},
+      {to: '/delivery-areas', label: 'Delivery areas', ability: 'manageDelivery'},
       {to: '/bookings', label: 'Bookings', ability: 'manageBookings'},
       {to: '/enquiries', label: 'Enquiries', ability: 'manageEnquiries'},
       {to: '/specials', label: 'Today’s specials', ability: 'manageMenu'},
@@ -284,6 +291,7 @@ const overviewRoute = createRoute({
     const [me] = await Promise.all([queryClient.ensureQueryData(meQuery).catch(() => null), warm(queryClient.ensureQueryData(healthQuery))]);
     const can = me?.abilities;
     await warm(
+      ...(can?.manageOrders ? [queryClient.ensureQueryData(activeOrdersQuery)] : []),
       ...(can?.manageBookings ? [queryClient.ensureQueryData(firstWaitingBookingsQuery)] : []),
       ...(can?.manageEnquiries ? [queryClient.ensureQueryData(firstNewEnquiriesQuery)] : []),
       ...(can?.manageUsers ? [queryClient.ensureQueryData(firstUsersQuery)] : []),
@@ -344,6 +352,34 @@ const specialsRoute = createRoute({
   loader: ({context: {queryClient}}) => warm(queryClient.ensureQueryData(manageSpecialsQuery)),
   component: lazyRouteComponent(() => import('./screens/specials'), 'Specials'),
 });
+const ordersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/orders',
+  staticData: {title: 'Delivery orders'},
+  loader: ({context: {queryClient}}) => warm(queryClient.ensureQueryData(activeOrdersQuery)),
+  component: lazyRouteComponent(() => import('./screens/orders'), 'Orders'),
+});
+const myOrdersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/my-orders',
+  staticData: {title: 'Your orders'},
+  loader: ({context: {queryClient}}) => warm(queryClient.ensureInfiniteQueryData(myOrdersQuery)),
+  component: lazyRouteComponent(() => import('./screens/my-orders'), 'MyOrders'),
+});
+const deliveryMenuRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/delivery-menu',
+  staticData: {title: 'Delivery menu'},
+  loader: ({context: {queryClient}}) => warm(queryClient.ensureQueryData(manageDeliveryQuery)),
+  component: lazyRouteComponent(() => import('./screens/delivery-menu'), 'DeliveryMenu'),
+});
+const deliveryAreasRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/delivery-areas',
+  staticData: {title: 'Delivery areas'},
+  loader: ({context: {queryClient}}) => warm(queryClient.ensureQueryData(manageDeliveryQuery)),
+  component: lazyRouteComponent(() => import('./screens/delivery-areas'), 'DeliveryAreas'),
+});
 const usersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/users',
@@ -370,7 +406,11 @@ const activityRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   overviewRoute,
   accountRoute,
+  myOrdersRoute,
   myBookingsRoute,
+  ordersRoute,
+  deliveryMenuRoute,
+  deliveryAreasRoute,
   bookingsRoute,
   enquiriesRoute,
   specialsRoute,

@@ -23,3 +23,15 @@ FROM (VALUES
   ('Quince and almond tart', 'With Jersey cream', 850)
 ) AS v(title, description, price_cents)
 WHERE NOT EXISTS (SELECT 1 FROM "specials");
+
+-- Example delivery areas around Stokes Croft (the owner sets the real ones in /portal/delivery-areas).
+-- The delivery menu starts empty: "Copy in the website menu" in /portal/delivery-menu fills it.
+INSERT INTO "delivery_areas" ("outcode", "label", "fee_cents", "min_order_cents", "active", "updated_at")
+SELECT v.outcode, v.label, v.fee_cents, v.min_order_cents, true, now()
+FROM (VALUES
+  ('BS1', 'City centre, Harbourside', 250, 1500),
+  ('BS2', 'St Pauls, St Philips', 200, 1500),
+  ('BS6', 'Cotham, Redland, Montpelier', 250, 1500),
+  ('BS7', 'Bishopston, Horfield', 350, 2000)
+) AS v(outcode, label, fee_cents, min_order_cents)
+WHERE NOT EXISTS (SELECT 1 FROM "delivery_areas");

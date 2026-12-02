@@ -5,7 +5,7 @@ import {subjectHash} from '../platform/auth/keys';
 import type {PrismaClient} from '../platform/db';
 
 /**
- * Public forms (a booking, an events enquiry) are open to guests, so each
+ * Public forms (a booking, an events enquiry, a delivery order) are open to guests, so each
  * row keeps a keyed hash of the sender's IP (never the raw IP) and a sender
  * may only send a few an hour. The check reads at most `max + 1` rows through
  * the `(ip_hash, created_at)` index: bounded, whatever the table's size.
@@ -16,7 +16,7 @@ const HOUR = 60 * 60 * 1000;
 
 export async function tooManyRecent(
   db: PrismaClient,
-  table: 'booking' | 'enquiry',
+  table: 'booking' | 'enquiry' | 'order',
   ipHash: string,
   max: number,
   now = new Date()
@@ -26,6 +26,8 @@ export async function tooManyRecent(
   const rows =
     table === 'booking'
       ? await db.booking.findMany({where, select, take: max + 1})
-      : await db.enquiry.findMany({where, select, take: max + 1});
+      : table === 'order'
+        ? await db.order.findMany({where, select, take: max + 1})
+        : await db.enquiry.findMany({where, select, take: max + 1});
   return rows.length >= max;
 }

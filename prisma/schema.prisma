@@ -33,18 +33,18 @@ datasource db {
 /// A person with an account on this site. `email` is stored trimmed and
 /// lower-cased. Only the user and holders of `site:user:read` ever see it.
 model User {
-  id              Int       @id @default(autoincrement())
-  email           String    @unique @db.VarChar(254)
+  id                Int       @id @default(autoincrement())
+  email             String    @unique @db.VarChar(254)
   /// `pbkdf2-sha256$v1$<iterations>$<salt>$<key>` (src/platform/auth/password.ts).
-  passwordHash    String    @map("password_hash") @db.VarChar(255)
-  name            String    @db.VarChar(80)
+  passwordHash      String    @map("password_hash") @db.VarChar(255)
+  name              String    @db.VarChar(80)
   /// `active` or `suspended`.
-  status          String    @default("active") @db.VarChar(16)
-  emailVerifiedAt DateTime? @map("email_verified_at")
+  status            String    @default("active") @db.VarChar(16)
+  emailVerifiedAt   DateTime? @map("email_verified_at")
   /// Bumped on password change, logout-all and suspension: every access token
   /// carrying an older value stops working at once.
-  sessionVersion  Int       @default(1) @map("session_version")
-  lastLoginAt     DateTime? @map("last_login_at")
+  sessionVersion    Int       @default(1) @map("session_version")
+  lastLoginAt       DateTime? @map("last_login_at")
   /// Two-step sign-in (src/platform/auth/two-factor.ts): the authenticator secret, SEALED
   /// (never in clear), set once the user confirmed a first code (`totpEnabledAt`).
   totpSecretSealed  String?   @map("totp_secret_sealed") @db.VarChar(255)
@@ -53,8 +53,8 @@ model User {
   totpEnabledAt     DateTime? @map("totp_enabled_at")
   /// The 30-second step of the last accepted code: that code (and older) never works again.
   totpLastStep      Int?      @map("totp_last_step")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
 
   roles              UserRole[]
   refreshTokens      RefreshToken[]
@@ -334,27 +334,27 @@ model Job {
 /// "Your bookings" screen). Staff with `site:booking:manage` confirm or
 /// decline it from `/portal/bookings`.
 model Booking {
-  id          Int      @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   /// Short code the guest quotes on the phone: `FF-7K2Q9M`.
-  reference   String   @unique @db.VarChar(12)
-  name        String   @db.VarChar(80)
+  reference String   @unique @db.VarChar(12)
+  name      String   @db.VarChar(80)
   /// The guest's contact address, given for this booking only.
-  email       String   @db.VarChar(254)
-  phone       String   @db.VarChar(30)
-  partySize   Int      @map("party_size")
+  email     String   @db.VarChar(254)
+  phone     String   @db.VarChar(30)
+  partySize Int      @map("party_size")
   /// The restaurant's local date (Europe/London).
-  date        DateTime @db.Date
+  date      DateTime @db.Date
   /// `19:30`: one of the slots in src/lib/booking.ts.
-  time        String   @db.VarChar(5)
-  notes       String   @default("") @db.VarChar(500)
+  time      String   @db.VarChar(5)
+  notes     String   @default("") @db.VarChar(500)
   /// `requested`, `confirmed`, `declined` or `cancelled`.
-  status      String   @default("requested") @db.VarChar(12)
+  status    String   @default("requested") @db.VarChar(12)
   /// The account that booked, if signed in. No foreign key: a booking outlives an account.
-  userId      Int?     @map("user_id")
+  userId    Int?     @map("user_id")
   /// Keyed hash of the requester's IP (abuse limit only; never the raw IP).
-  ipHash      String   @map("ip_hash") @db.VarChar(64)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  ipHash    String   @map("ip_hash") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([status, id])
   @@index([date, time])
@@ -366,21 +366,21 @@ model Booking {
 /// A private dining / events enquiry from `/events/`. Staff with
 /// `site:enquiry:manage` read and answer them from `/portal/enquiries`.
 model Enquiry {
-  id          Int       @id @default(autoincrement())
-  name        String    @db.VarChar(80)
-  email       String    @db.VarChar(254)
-  phone       String    @default("") @db.VarChar(30)
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar(80)
+  email     String    @db.VarChar(254)
+  phone     String    @default("") @db.VarChar(30)
   /// `private-dining`, `celebration`, `corporate`, `buyout` or `other`.
-  kind        String    @db.VarChar(20)
-  guests      Int
+  kind      String    @db.VarChar(20)
+  guests    Int
   /// The date they have in mind, if any.
-  eventDate   DateTime? @map("event_date") @db.Date
-  message     String    @db.VarChar(2000)
+  eventDate DateTime? @map("event_date") @db.Date
+  message   String    @db.VarChar(2000)
   /// `new`, `replied` or `closed`.
-  status      String    @default("new") @db.VarChar(10)
-  ipHash      String    @map("ip_hash") @db.VarChar(64)
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  status    String    @default("new") @db.VarChar(10)
+  ipHash    String    @map("ip_hash") @db.VarChar(64)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
 
   @@index([status, id])
   @@index([ipHash, createdAt])
@@ -402,4 +402,118 @@ model Special {
 
   @@index([available, id])
   @@map("specials")
+}
+
+// ------------------------------------------------------------ delivery
+
+/// A section of the delivery menu ("Mains", "Sides"). Staff with
+/// `site:delivery:manage` edit them in `/portal/delivery-menu`.
+model MenuCategory {
+  id        Int        @id @default(autoincrement())
+  name      String     @db.VarChar(60)
+  /// Lower comes first on `/order/`.
+  position  Int        @default(0)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  items     MenuItem[]
+
+  @@index([position, id])
+  @@map("menu_categories")
+}
+
+/// A dish customers can order for delivery. `available: false` is "sold out
+/// today": it stays on the menu, greyed out, and can't be ordered.
+model MenuItem {
+  id          Int          @id @default(autoincrement())
+  /// A category with dishes can't be deleted (Restrict): move or delete them first.
+  categoryId  Int          @map("category_id")
+  name        String       @db.VarChar(100)
+  description String       @default("") @db.VarChar(300)
+  /// Pence: 1450 is £14.50.
+  priceCents  Int          @map("price_cents")
+  vegetarian  Boolean      @default(false)
+  vegan       Boolean      @default(false)
+  glutenFree  Boolean      @default(false) @map("gluten_free")
+  available   Boolean      @default(true)
+  position    Int          @default(0)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([categoryId, position, id])
+  @@map("menu_items")
+}
+
+/// A postcode district we deliver to (`BS1`), with its own fee and minimum
+/// order. A postcode whose district has no active row is outside the area.
+model DeliveryArea {
+  id            Int      @id @default(autoincrement())
+  /// The first half of a postcode, upper case, no space: `BS1`, `BS16`.
+  outcode       String   @unique @db.VarChar(4)
+  /// Shown to customers: "City centre".
+  label         String   @default("") @db.VarChar(60)
+  feeCents      Int      @map("fee_cents")
+  minOrderCents Int      @map("min_order_cents")
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("delivery_areas")
+}
+
+/// A delivery order from `/order/`, paid in cash on delivery. Guests order
+/// without an account (they follow it with the private tracking link); a
+/// signed-in customer's order also carries their `userId`. Staff with
+/// `site:order:manage` move it along in `/portal/orders`.
+model Order {
+  id               Int         @id @default(autoincrement())
+  /// Short code the customer quotes on the phone: `FD-7K2Q9M`.
+  reference        String      @unique @db.VarChar(12)
+  /// `placed`, `accepted`, `on_the_way`, `delivered` or `cancelled`.
+  status           String      @default("placed") @db.VarChar(12)
+  name             String      @db.VarChar(80)
+  phone            String      @db.VarChar(30)
+  address1         String      @map("address_1") @db.VarChar(120)
+  address2         String      @default("") @map("address_2") @db.VarChar(120)
+  /// Normalised: `BS2 8QP`.
+  postcode         String      @db.VarChar(8)
+  /// Notes for the kitchen or the driver: allergies, "ring the bell twice".
+  notes            String      @default("") @db.VarChar(300)
+  /// Worked out on the server from the database's prices when it was placed.
+  subtotalCents    Int         @map("subtotal_cents")
+  deliveryFeeCents Int         @map("delivery_fee_cents")
+  totalCents       Int         @map("total_cents")
+  currency         String      @default("GBP") @db.Char(3)
+  /// The account that ordered, if signed in. No foreign key: an order outlives an account.
+  userId           Int?        @map("user_id")
+  /// SHA-256 of the private tracking link's token (the token itself is never stored).
+  trackingHash     String      @unique @map("tracking_hash") @db.VarChar(64)
+  /// The browser's idempotency key, scoped to the sender: a double click or retry places ONE order.
+  requestKey       String      @unique @map("request_key") @db.VarChar(64)
+  /// Keyed hash of the sender's IP (abuse limit only; never the raw IP).
+  ipHash           String      @map("ip_hash") @db.VarChar(64)
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  lines            OrderLine[]
+
+  @@index([status, id])
+  @@index([userId, id])
+  @@index([ipHash, createdAt])
+  @@map("orders")
+}
+
+/// One dish on an order, with its name and price copied at the time, so the
+/// order still reads right after the menu changes.
+model OrderLine {
+  id             Int    @id @default(autoincrement())
+  orderId        Int    @map("order_id")
+  /// The dish it came from. No foreign key: a dish can be deleted later.
+  menuItemId     Int    @map("menu_item_id")
+  name           String @db.VarChar(100)
+  unitPriceCents Int    @map("unit_price_cents")
+  quantity       Int
+  order          Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, id])
+  @@map("order_lines")
 }

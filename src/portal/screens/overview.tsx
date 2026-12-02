@@ -1,7 +1,7 @@
 import {useQuery} from '@tanstack/react-query';
 import {Link} from '@tanstack/react-router';
 
-import {firstAuditQuery, firstJobsQuery, firstNewEnquiriesQuery, firstUsersQuery, firstWaitingBookingsQuery, healthQuery} from '../queries';
+import {activeOrdersQuery, firstAuditQuery, firstJobsQuery, firstNewEnquiriesQuery, firstUsersQuery, firstWaitingBookingsQuery, healthQuery} from '../queries';
 import {ErrorNote, pageCount, Stat, useMe, when} from '../shared';
 
 /** `/portal`: stat tiles, then the most useful recent activity. */
@@ -11,6 +11,7 @@ export function Overview() {
   const abilities = me.data?.abilities;
   const health = useQuery(healthQuery);
   // Under the screens' own query keys, so a save there refreshes these too.
+  const orders = useQuery({...activeOrdersQuery, enabled: Boolean(abilities?.manageOrders)});
   const waiting = useQuery({...firstWaitingBookingsQuery, enabled: Boolean(abilities?.manageBookings)});
   const enquiries = useQuery({...firstNewEnquiriesQuery, enabled: Boolean(abilities?.manageEnquiries)});
   const users = useQuery({...firstUsersQuery, enabled: Boolean(abilities?.manageUsers)});
@@ -42,6 +43,14 @@ export function Overview() {
       )}
 
       <div className="stat-grid">
+        {abilities?.manageOrders && (
+          <Stat
+            label="Delivery orders to do"
+            value={orders.data ? String(orders.data.orders.length) : null}
+            hint={orders.data ? `${orders.data.orders.filter(order => order.status === 'placed').length} waiting to be accepted` : undefined}
+            to="/orders"
+          />
+        )}
         {abilities?.manageBookings && (
           <Stat
             label="Booking requests waiting"
@@ -56,6 +65,7 @@ export function Overview() {
             to="/enquiries"
           />
         )}
+        {abilities?.manageOrders ? null : <Stat label="Your orders" value="View" to="/my-orders" />}
         {abilities?.manageBookings ? null : <Stat label="Your bookings" value="View" to="/my-bookings" />}
         <Stat label="Your roles" value={me.data ? me.data.roles.join(', ') || 'member' : null} to="/account" />
         {abilities?.manageUsers && (

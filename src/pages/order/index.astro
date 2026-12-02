@@ -1,0 +1,145 @@
+---
+/**
+ * Order for delivery: PRERENDERED shell. The menu, sold-out dishes and the
+ * delivery areas come from `/site-api/delivery/menu` in the browser
+ * (`src/lib/order-page.ts`); the order posts to `/site-api/orders`, which
+ * re-reads every price. Staff take orders in `/portal/orders` and edit the
+ * menu in `/portal/delivery-menu`.
+ */
+import {ORDER, RESTAURANT} from '../../content/site';
+import Base from '../../layouts/Base.astro';
+import {hoursRows} from '../../lib/booking';
+import {ORDER_LIMITS} from '../../lib/delivery';
+import {staticContext} from '../../server/page';
+
+export const prerender = true;
+
+const {site, viewer} = await staticContext(Astro.request);
+---
+
+<Base
+  site={site}
+  viewer={viewer}
+  isStatic
+  title={ORDER.title}
+  description="Order Fennel & Fig for delivery in Bristol: dishes from the wood fire, brought to your door, paid in cash on delivery.">
+  <main id="main" tabindex="-1">
+    <header class="page-head shell">
+      <h1>{ORDER.title}</h1>
+      <p class="lede-lg">{ORDER.lede}</p>
+    </header>
+
+    <div class="shell band-tight" id="order-app">
+      <p class="notice" data-closed hidden></p>
+
+      <div class="form-layout order-layout">
+        <section aria-labelledby="order-menu-title">
+          <h2 id="order-menu-title" class="sr-only">The delivery menu</h2>
+          <p class="board-empty" data-menu-state="loading">Loading the menu…</p>
+          <p class="board-empty" data-menu-state="empty" hidden>The delivery menu is being written. Call us to order in the meantime.</p>
+          <div class="notice notice-error" data-menu-state="error" role="alert" hidden>
+            <p>We couldn’t load the menu just now.</p>
+            <button class="btn btn-quiet" type="button" data-menu-retry>Try again</button>
+          </div>
+          <nav aria-label="Menu sections" data-menu-index hidden>
+            <ul class="menu-index"></ul>
+          </nav>
+          <div class="order-menu" data-menu></div>
+        </section>
+
+        <aside class="order-aside" id="basket" aria-labelledby="basket-title">
+          <div class="basket">
+            <h2 id="basket-title">Your order</h2>
+            <p class="muted" data-basket-empty>Nothing here yet. Add a dish from the menu.</p>
+            <ul class="basket-lines" data-basket-lines hidden></ul>
+            <dl class="basket-totals" data-basket-totals hidden>
+              <div><dt>Food</dt><dd data-subtotal></dd></div>
+              <div><dt>Delivery</dt><dd data-fee>Enter your postcode</dd></div>
+              <div class="basket-total"><dt>Total, cash on delivery</dt><dd data-total></dd></div>
+            </dl>
+            <p class="field-hint" data-minimum aria-live="polite" hidden></p>
+          </div>
+
+          <form id="order-form" class="site-form" novalidate>
+            <fieldset>
+              <legend>Delivery details</legend>
+              <div class="field">
+                <label for="od-name">Name</label>
+                <input id="od-name" name="name" autocomplete="name" maxlength={ORDER_LIMITS.name} />
+              </div>
+              <div class="field">
+                <label for="od-phone">Phone</label>
+                <input id="od-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="07700 900123" />
+                <p class="field-hint" id="od-phone-hint">The driver calls this number if they can’t find you.</p>
+              </div>
+              <div class="field">
+                <label for="od-address1">House number and street</label>
+                <input id="od-address1" name="address1" autocomplete="address-line1" maxlength={ORDER_LIMITS.address} placeholder="12 Picton Street" />
+              </div>
+              <div class="field">
+                <label for="od-address2">Flat, building <span class="optional">(optional)</span></label>
+                <input id="od-address2" name="address2" autocomplete="address-line2" maxlength={ORDER_LIMITS.address} placeholder="Flat 3" />
+              </div>
+              <div class="field">
+                <label for="od-postcode">Postcode</label>
+                <input id="od-postcode" name="postcode" autocomplete="postal-code" autocapitalize="characters" placeholder="BS6 5QA" data-describedby="od-postcode-hint" />
+                <p class="field-hint" id="od-postcode-hint" aria-live="polite">We’ll show the delivery fee once we know where.</p>
+              </div>
+              <div class="field">
+                <label for="od-notes">Notes <span class="optional">(optional)</span></label>
+                <textarea id="od-notes" name="notes" rows="3" maxlength={ORDER_LIMITS.notes} placeholder="An allergy, a buzzer code, ‘leave it with next door’…"></textarea>
+              </div>
+            </fieldset>
+
+            <p class="notice" data-form-status hidden></p>
+            <p class="muted small" data-guest-only>
+              Have an account? <a href="/account/login/?next=%2Forder%2F">Sign in</a> first to keep your orders in your dashboard.
+            </p>
+            <p class="muted small" data-user-only hidden>You’re signed in: this order will also appear in your dashboard.</p>
+            <div>
+              <button class="btn" type="submit" data-place>Place order</button>
+            </div>
+          </form>
+
+          <div class="order-info">
+            <h2>How it works</h2>
+            <ul>
+              {ORDER.policy.map(line => <li>{line}</li>)}
+            </ul>
+            <h2>Kitchen hours</h2>
+            <dl class="hours">
+              {
+                hoursRows().map(row => (
+                  <>
+                    <dt>{row.days}</dt>
+                    <dd>{row.times}</dd>
+                  </>
+                ))
+              }
+            </dl>
+            <h2>Where we deliver</h2>
+            <ul class="area-list" data-areas>
+              <li class="muted">Loading…</li>
+            </ul>
+            <p>Questions? Call <a href={RESTAURANT.phoneHref}>{RESTAURANT.phone}</a>.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <a class="order-bar" href="#basket" data-order-bar hidden>
+      <span data-bar-count></span>
+      <span data-bar-total></span>
+    </a>
+  </main>
+</Base>
+
+<script>
+  import {mountOrderPage} from '../../lib/order-page';
+
+  // Runs on every `astro:page-load` (ClientRouter) while this is the page.
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('#order-app');
+    if (root) mountOrderPage(root);
+  });
+</script>

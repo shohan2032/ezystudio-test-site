@@ -53,10 +53,11 @@ browser ──► /portal (React SPA) ──── fetch ─────► Hono
 | --- | --- | --- |
 | `/`, `/about/` | marketing (STATIC) | `src/pages/index.astro`, `about.astro` |
 | `/menu/`, `/events/`, `/gallery/`, `/visit/`, `/book/` | the restaurant's pages (STATIC + script); words in `src/content/site.ts`, `src/content/menu.ts`; hours and booking rules in `src/lib/booking.ts` | `src/pages/*.astro` |
+| `/order/`, `/order/track/#<token>` | delivery ordering, cash on delivery (STATIC + script); menu, areas and orders in the Site Database; rules in `src/lib/delivery.ts` | `src/pages/order/`, `src/lib/order-page.ts`, `src/lib/track-page.ts`, `src/server/routes/orders.ts`, `delivery.ts` |
 | `/news/`, `/news/<slug>/` | the news (blog): Markdown files, prerendered | `src/content/blog/*.md`, `src/pages/news/`, `src/content.config.ts` |
 | `/jobs/`, `/jobs/<slug>/` | job board, "Work with us" (SSR, Site Database) | `src/pages/jobs/` |
 | `/account/*` | login, register, forgot, reset, verify (STATIC + script) | `src/pages/account/` |
-| `/portal/*` | signed-in dashboard: account, your bookings, bookings, enquiries, specials, users, roles, activity, jobs (SPA) | `src/portal/` |
+| `/portal/*` | signed-in dashboard: account, your orders, your bookings, delivery orders, delivery menu, delivery areas, bookings, enquiries, specials, users, roles, activity, jobs (SPA) | `src/portal/` |
 | `/site-api/*` | the backend (bookings, enquiries, specials: `src/server/routes/`) | `src/server/`, `src/platform/auth/` |
 | `/sitemap.xml` | public pages, posts, open jobs (SSR, cached 1 h) | `src/pages/sitemap.xml.ts` |
 | `/robots.txt`, `/rss.xml` | crawler rules, the blog feed (STATIC) | `src/pages/robots.txt.ts`, `rss.xml.ts` |

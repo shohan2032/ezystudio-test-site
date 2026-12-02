@@ -27,9 +27,11 @@ describe('the permission catalogue', () => {
       [
         'editRoles',
         'manageBookings',
+        'manageDelivery',
         'manageEnquiries',
         'manageJobs',
         'manageMenu',
+        'manageOrders',
         'manageRoles',
         'manageUsers',
         'readAudit',
@@ -53,10 +55,14 @@ describe('the permission catalogue', () => {
       manageBookings: false,
       manageEnquiries: false,
       manageMenu: false,
+      manageOrders: false,
+      manageDelivery: false,
     } satisfies Abilities);
     // The restaurant codenames go to the seeded admin role (src/server/permissions.ts).
     const staff = abilitiesFor(new Set(['site:booking:manage', 'site:enquiry:manage', 'site:menu:manage']));
     expect([staff.manageBookings, staff.manageEnquiries, staff.manageMenu, staff.manageUsers]).toEqual([true, true, true, false]);
+    const kitchen = abilitiesFor(new Set(['site:order:manage']));
+    expect([kitchen.manageOrders, kitchen.manageDelivery, kitchen.manageMenu]).toEqual([true, false, false]);
     // The type is exact: a key nobody declared does not exist.
     // @ts-expect-error not in the catalogue
     void NO_ABILITIES.manageEverything;

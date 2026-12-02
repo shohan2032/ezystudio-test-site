@@ -52,6 +52,24 @@ export const CATALOGUE = definePermissions({
     ability: 'manageMenu',
     roles: ['admin'],
   },
+  /** Take delivery orders and move them along (`/portal/orders`). */
+  ORDER_MANAGE: {
+    codename: 'site:order:manage',
+    title: 'Manage delivery orders',
+    description: 'See every delivery order with the customer’s name, phone and address; accept, send out, mark delivered or cancel.',
+    group: 'Restaurant',
+    ability: 'manageOrders',
+    roles: ['admin'],
+  },
+  /** Edit the delivery menu and the areas we deliver to (`/portal/delivery-menu`, `/portal/delivery-areas`). */
+  DELIVERY_MANAGE: {
+    codename: 'site:delivery:manage',
+    title: 'Manage the delivery menu',
+    description: 'Add, edit and remove dishes on the delivery menu, mark them sold out, and set delivery areas, fees and minimum orders.',
+    group: 'Restaurant',
+    ability: 'manageDelivery',
+    roles: ['admin'],
+  },
 });
 
 /** Codenames by key: `PERMISSIONS.JOB_MANAGE` is `'site:job:manage'`. */

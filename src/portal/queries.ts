@@ -1,6 +1,20 @@
 import {infiniteQueryOptions, queryOptions} from '@tanstack/react-query';
 
-import type {AdminUser, AuditRow, BookingsPage, EnquiriesPage, JobsPage, OwnBooking, PermissionRow, RoleRow, Special} from '../lib/types';
+import type {
+  AdminUser,
+  AuditRow,
+  BookingsPage,
+  DeliveryAreaRow,
+  EnquiriesPage,
+  JobsPage,
+  MenuCategoryRow,
+  OrdersPage,
+  OwnBooking,
+  OwnOrder,
+  PermissionRow,
+  RoleRow,
+  Special,
+} from '../lib/types';
 import {refreshSession} from '../platform/browser';
 import {api, read} from './api';
 import type {Me} from './shared';
@@ -160,4 +174,37 @@ export const firstNewEnquiriesQuery = queryOptions({
 export const manageSpecialsQuery = queryOptions({
   queryKey: ['specials', 'manage'],
   queryFn: () => read<{specials: Special[]}>(api.specials.manage.$get()),
+});
+
+// --------------------------------------------------------------- delivery --
+
+/** How often the kitchen's order list reads again while it is open. */
+export const ORDERS_REFRESH_MS = 20_000;
+
+/** `/portal/orders`: orders still to deal with, oldest first (bounded on the server). */
+export const activeOrdersQuery = queryOptions({
+  queryKey: ['orders', 'active'],
+  queryFn: () => read<OrdersPage>(api.orders.manage.$get({query: {view: 'active', before: ''}})),
+});
+
+/** `/portal/orders`: delivered and cancelled, newest first. */
+export const pastOrdersQuery = infiniteQueryOptions({
+  queryKey: ['orders', 'past'],
+  initialPageParam: undefined as string | undefined,
+  queryFn: ({pageParam}) => read<OrdersPage>(api.orders.manage.$get({query: {view: 'past', before: pageParam ?? ''}})),
+  getNextPageParam: last => (last.nextBefore ? String(last.nextBefore) : undefined),
+});
+
+/** `/portal/my-orders`: the signed-in customer's own orders. */
+export const myOrdersQuery = infiniteQueryOptions({
+  queryKey: ['orders', 'mine'],
+  initialPageParam: undefined as string | undefined,
+  queryFn: ({pageParam}) => read<OrdersPage<OwnOrder>>(api.orders.mine.$get({query: {before: pageParam ?? ''}})),
+  getNextPageParam: last => (last.nextBefore ? String(last.nextBefore) : undefined),
+});
+
+/** `/portal/delivery-menu` and `/portal/delivery-areas`: everything, for the editors. */
+export const manageDeliveryQuery = queryOptions({
+  queryKey: ['delivery', 'manage'],
+  queryFn: () => read<{categories: MenuCategoryRow[]; areas: DeliveryAreaRow[]}>(api.delivery.manage.$get()),
 });

@@ -95,6 +95,81 @@ export interface Special {
   available: boolean;
 }
 
+// --------------------------------------------------------------- delivery --
+
+/** A dish on the delivery menu (public). */
+export interface MenuDish {
+  id: number;
+  categoryId: number;
+  name: string;
+  description: string;
+  priceCents: number;
+  vegetarian: boolean;
+  vegan: boolean;
+  glutenFree: boolean;
+  available: boolean;
+  position: number;
+}
+
+export interface MenuCategoryRow {
+  id: number;
+  name: string;
+  position: number;
+  dishes: MenuDish[];
+}
+
+/** A postcode district we deliver to (public: no personal data). */
+export interface DeliveryAreaRow {
+  id: number;
+  outcode: string;
+  label: string;
+  feeCents: number;
+  minOrderCents: number;
+  active: boolean;
+}
+
+/** `/site-api/delivery/menu`: what `/order/` shows. */
+export interface DeliveryMenu {
+  categories: MenuCategoryRow[];
+  areas: Omit<DeliveryAreaRow, 'id' | 'active'>[];
+}
+
+export interface OrderLineRow {
+  id: number;
+  name: string;
+  unitPriceCents: number;
+  quantity: number;
+}
+
+/** An order as its CUSTOMER sees it (tracking link, "Your orders"). */
+export interface OwnOrder {
+  id: number;
+  reference: string;
+  status: string;
+  /** Only the district: the tracking link may be forwarded. */
+  outcode: string;
+  subtotalCents: number;
+  deliveryFeeCents: number;
+  totalCents: number;
+  createdAt: string;
+  lines: OrderLineRow[];
+}
+
+/** An order as STAFF see it (`site:order:manage`): with the delivery details. */
+export interface StaffOrder extends OwnOrder {
+  name: string;
+  phone: string;
+  address1: string;
+  address2: string;
+  postcode: string;
+  notes: string;
+}
+
+export interface OrdersPage<T = StaffOrder> {
+  orders: T[];
+  nextBefore: number | null;
+}
+
 /**
  * What the UI may SHOW the visitor (every route checks again). Derived from
  * the permission catalogue: add an `ability` there, never a field here.
