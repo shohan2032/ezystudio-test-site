@@ -70,6 +70,15 @@ export const CATALOGUE = definePermissions({
     ability: 'manageDelivery',
     roles: ['admin'],
   },
+  /** Send a test email to check the app's email works (`/dashboard/email-test`). */
+  EMAIL_TEST: {
+    codename: 'site:email:test',
+    title: 'Send test emails',
+    description: 'Send a test email from the app to an address you own, and see whether it went.',
+    group: 'Site',
+    ability: 'testEmail',
+    roles: ['admin'],
+  },
 });
 
 /** Codenames by key: `PERMISSIONS.JOB_MANAGE` is `'site:job:manage'`. */

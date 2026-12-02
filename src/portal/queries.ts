@@ -14,6 +14,7 @@ import type {
   PermissionRow,
   RoleRow,
   Special,
+  EmailTestSend,
 } from '../lib/types';
 import {refreshSession} from '../platform/browser';
 import {api, read} from './api';
@@ -207,4 +208,12 @@ export const myOrdersQuery = infiniteQueryOptions({
 export const manageDeliveryQuery = queryOptions({
   queryKey: ['delivery', 'manage'],
   queryFn: () => read<{categories: MenuCategoryRow[]; areas: DeliveryAreaRow[]}>(api.delivery.manage.$get()),
+});
+
+// ------------------------------------------------------------- email test --
+
+/** `/dashboard/email-test`: the latest test emails, newest first (the server keeps it to 20). */
+export const emailTestsQuery = queryOptions({
+  queryKey: ['email-test'],
+  queryFn: () => read<{sends: EmailTestSend[]}>(api['email-test'].$get()),
 });

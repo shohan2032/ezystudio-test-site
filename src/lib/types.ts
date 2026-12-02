@@ -175,3 +175,20 @@ export interface OrdersPage<T = StaffOrder> {
  * the permission catalogue: add an `ability` there, never a field here.
  */
 export {type Abilities, NO_ABILITIES} from '../server/permissions';
+
+// ------------------------------------------------------------- email test --
+
+/** One test email, as the `/dashboard/email-test` screen shows it. Never the full address. */
+export interface EmailTestSend {
+  id: number;
+  toMasked: string;
+  /** `sending`, `accepted` or `failed`. */
+  status: string;
+  /** Why it failed, in plain words for the owner (never the platform's code). */
+  problem: string | null;
+  /** Where the platform said it stood when it took it: `queued`, `delivered` (the Preview)… */
+  deliveryStatus: string | null;
+  /** Sent from the Preview: nothing really left. */
+  test: boolean;
+  createdAt: string;
+}

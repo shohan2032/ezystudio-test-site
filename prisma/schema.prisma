@@ -620,3 +620,32 @@ model DeliveryOrderLine {
   @@index([orderId, id])
   @@map("delivery_order_lines")
 }
+
+/// One test email sent from `/dashboard/email-test` (holders of `site:email:test`), so the owner
+/// can check that the app's email works. Never the address itself: only a masked copy to show.
+model EmailTestSend {
+  id             Int      @id @default(autoincrement())
+  /// Who pressed Send (`users.id`). No foreign key: the log outlives an account.
+  userId         Int      @map("user_id")
+  /// The browser's key for one press of Send: a retry of that press finds this row and sends
+  /// with the SAME idempotency key (`email-test-<id>`), so it never sends twice.
+  requestKey     String   @map("request_key") @db.VarChar(64)
+  /// `m•••@example.com`: enough to recognise it, never the address.
+  toMasked       String   @map("to_masked") @db.VarChar(80)
+  /// `sending` (saved, not answered yet), `accepted` (the platform took it) or `failed`.
+  status         String   @default("sending") @db.VarChar(12)
+  /// Why it failed: the platform's `problem` (`not_set_up`, `trial_recipient`…).
+  problem        String?  @db.VarChar(40)
+  /// The platform's message id, to ask where it stands.
+  messageId      String?  @map("message_id") @db.VarChar(64)
+  /// Where the platform said it stood when it took it: `queued`, `delivered` (the Preview)…
+  deliveryStatus String?  @map("delivery_status") @db.VarChar(20)
+  /// True in the Preview: nothing was really emailed.
+  test           Boolean  @default(false)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([userId, requestKey])
+  @@index([userId, createdAt])
+  @@map("email_test_sends")
+}

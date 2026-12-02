@@ -10,6 +10,7 @@ import {authSettings} from './auth-settings';
 import {bookingRoutes} from './routes/bookings';
 import {checkoutRoutes, membershipRoutes} from './routes/checkout';
 import {deliveryRoutes} from './routes/delivery';
+import {emailTestRoutes} from './routes/email-test';
 import {enquiryRoutes} from './routes/enquiries';
 import {orderRoutes} from './routes/orders';
 import {specialRoutes} from './routes/specials';
@@ -38,6 +39,7 @@ import {siteRoutes} from './routes/site';
  *   *    /specials/...  today's specials board                  routes/specials.ts
  *   *    /delivery/...  delivery menu and areas                 routes/delivery.ts
  *   *    /orders/...    delivery orders (cash on delivery)      routes/orders.ts
+ *   *    /email-test/... a test email from the dashboard          routes/email-test.ts
  *
  * Add a feature as a new `routes/<name>.ts` and one `.route()` line below,
  * CHAINED so `AppType` carries every route to the typed client. Errors are
@@ -89,6 +91,7 @@ export const app = new Hono()
   .route('/specials', specialRoutes)
   .route('/delivery', deliveryRoutes)
   .route('/orders', orderRoutes)
+  .route('/email-test', emailTestRoutes)
 
   .notFound(c => c.json(problem('not_found', 'No such Site API route.'), 404))
   .onError((err, c) => {

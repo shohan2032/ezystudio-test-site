@@ -35,6 +35,7 @@ describe('the permission catalogue', () => {
         'manageRoles',
         'manageUsers',
         'readAudit',
+        'testEmail',
         'updateUsers',
       ].sort()
     );
@@ -57,6 +58,7 @@ describe('the permission catalogue', () => {
       manageMenu: false,
       manageOrders: false,
       manageDelivery: false,
+      testEmail: false,
     } satisfies Abilities);
     // The restaurant codenames go to the seeded admin role (src/server/permissions.ts).
     const staff = abilitiesFor(new Set(['site:booking:manage', 'site:enquiry:manage', 'site:menu:manage']));

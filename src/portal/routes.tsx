@@ -27,6 +27,7 @@ import {
   healthQuery,
   manageDeliveryQuery,
   manageJobsQuery,
+  emailTestsQuery,
   manageSpecialsQuery,
   meQuery,
   myBookingsQuery,
@@ -137,6 +138,7 @@ const NAV_GROUPS: {
       {to: '/users', label: 'Users', ability: 'manageUsers'},
       {to: '/roles', label: 'Roles', ability: 'manageRoles'},
       {to: '/activity', label: 'Activity', ability: 'readAudit'},
+      {to: '/email-test', label: 'Email test', ability: 'testEmail'},
     ],
   },
 ];
@@ -402,6 +404,13 @@ const activityRoute = createRoute({
   loader: ({context: {queryClient}}) => warm(queryClient.ensureInfiniteQueryData(auditQuery)),
   component: lazyRouteComponent(() => import('./screens/activity'), 'Activity'),
 });
+const emailTestRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/email-test',
+  staticData: {title: 'Email test'},
+  loader: ({context: {queryClient}}) => warm(queryClient.ensureQueryData(emailTestsQuery)),
+  component: lazyRouteComponent(() => import('./screens/email-test'), 'EmailTest'),
+});
 
 export const routeTree = rootRoute.addChildren([
   overviewRoute,
@@ -418,4 +427,5 @@ export const routeTree = rootRoute.addChildren([
   usersRoute,
   rolesRoute,
   activityRoute,
+  emailTestRoute,
 ]);
